@@ -50,14 +50,14 @@ export async function request<T = unknown>(
       const msg = `请求超时（${REQUEST_TIMEOUT / 1000}s），请检查网络后重试`;
 
       toast.danger(msg);
-      throw new Error(msg);
+      throw new Error(msg, { cause: err });
     }
 
     // 网络层失败（断网 / DNS / CORS）在 fetch 阶段就抛出，HTTP 语义拿不到状态码，需单独提示
     const msg = `网络请求失败：${(err as Error).message || "请检查网络连接"}`;
 
     toast.danger(msg);
-    throw new Error(msg);
+    throw new Error(msg, { cause: err });
   } finally {
     clearTimeout(timer);
     externalSignal?.removeEventListener("abort", forwardAbort);

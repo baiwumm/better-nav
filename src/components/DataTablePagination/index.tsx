@@ -31,15 +31,13 @@ function DataTablePagination<TData extends RowData>({
 
   function getPageNumbers(pageIndex: number, pageCount: number, delta = 2) {
     const pages: PaginationToken[] = [];
-    let ellipsisCount = 0;
 
     const start = Math.max(0, pageIndex - delta);
     const end = Math.min(pageCount - 1, pageIndex + delta);
 
     if (start > 0) {
       pages.push({ key: "page-0", type: "page", value: 0 });
-      if (start > 1)
-        pages.push({ key: `ellipsis-${++ellipsisCount}`, type: "ellipsis" });
+      if (start > 1) pages.push({ key: "ellipsis-start", type: "ellipsis" });
     }
 
     for (let i = start; i <= end; i++) {
@@ -48,7 +46,7 @@ function DataTablePagination<TData extends RowData>({
 
     if (end < pageCount - 1) {
       if (end < pageCount - 2)
-        pages.push({ key: `ellipsis-${++ellipsisCount}`, type: "ellipsis" });
+        pages.push({ key: "ellipsis-end", type: "ellipsis" });
       pages.push({
         key: `page-${pageCount - 1}`,
         type: "page",

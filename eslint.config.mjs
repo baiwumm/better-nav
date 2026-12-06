@@ -38,6 +38,7 @@ export default defineConfig([globalIgnores([
     "**/.next",
     "**/build",
     "**/.heroui-docs",
+    ".agents/**",
     "!**/.commitlintrc.cjs",
     "!**/.lintstagedrc.cjs",
     "!**/jest.config.js",
@@ -45,6 +46,17 @@ export default defineConfig([globalIgnores([
     "!**/react-shim.js",
     "!**/tsup.config.ts",
 ]), {
+    ...js.configs.recommended,
+    languageOptions: {
+        globals: globals.node,
+    },
+}, {
+    files: ["**/*.ts", "**/*.tsx"],
+    rules: {
+        // TypeScript 已处理未声明标识符，核心 no-undef 会误报 DOM 与工具类型
+        "no-undef": "off",
+    },
+}, {
     extends: [
         ...fixupConfigRules(compat.extends(
             "plugin:react/recommended",
@@ -102,18 +114,18 @@ export default defineConfig([globalIgnores([
         "react/no-unknown-property": ["error", { ignore: ["data-p-id"] }],
         "jsx-a11y/click-events-have-key-events": "warn",
         "jsx-a11y/interactive-supports-focus": "warn",
-        "prettier/prettier": "warn",
+        "prettier/prettier": "error",
         "no-unused-vars": "off",
         "unused-imports/no-unused-vars": "off",
-        "unused-imports/no-unused-imports": "warn",
+        "unused-imports/no-unused-imports": "error",
 
-        "@typescript-eslint/no-unused-vars": ["warn", {
+        "@typescript-eslint/no-unused-vars": ["error", {
             args: "after-used",
             ignoreRestSiblings: false,
             argsIgnorePattern: "^_.*?$",
         }],
 
-        "import/order": ["warn", {
+        "import/order": ["error", {
             groups: [
                 "type",
                 "builtin",
@@ -134,16 +146,16 @@ export default defineConfig([globalIgnores([
             "newlines-between": "always",
         }],
 
-        "react/self-closing-comp": "warn",
+        "react/self-closing-comp": "error",
 
-        "react/jsx-sort-props": ["warn", {
+        "react/jsx-sort-props": ["error", {
             callbacksLast: true,
             shorthandFirst: true,
             noSortAlphabetically: false,
             reservedFirst: true,
         }],
 
-        "padding-line-between-statements": ["warn", {
+        "padding-line-between-statements": ["error", {
             blankLine: "always",
             prev: "*",
             next: "return",

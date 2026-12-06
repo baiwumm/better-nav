@@ -21,7 +21,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint && tsc --noEmit && pnpm test",
+    "lint": "eslint --max-warnings 0 && tsc --noEmit && pnpm test",
     "lint:fix": "eslint --fix",
     "test": "node --test tests/*.test.ts",
     "release": "release-it"
