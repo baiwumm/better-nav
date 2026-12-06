@@ -20,10 +20,9 @@ interface CategoryPageProps {
   params: Promise<{ id: string }>;
 }
 
-// 与首页一致：后台写操作通过 revalidatePath 主动失效
-export const revalidate = 60;
+// 页面由根布局统一按请求动态渲染；写操作后刷新 sitemap 与 llms
 
-/** 构建期预渲染现有分类；之后新增的分类由首次访问按需生成 */
+/** 为构建期路由数据收集提供已有分类 id */
 export async function generateStaticParams() {
   try {
     const categories = await fetchHomeData();

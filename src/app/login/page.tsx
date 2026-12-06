@@ -52,7 +52,7 @@ interface EmailForm {
   password: string;
 }
 
-// OAuth 回调失败的提示。useSearchParams 单独包在 Suspense 里，登录页其余部分仍可静态预渲染
+// OAuth 回调失败的提示。useSearchParams 单独包在 Suspense 里，避免影响登录页动态渲染
 function CallbackError() {
   const message = getLoginErrorMessage(useSearchParams().get("error"));
 

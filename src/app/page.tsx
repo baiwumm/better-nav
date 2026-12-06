@@ -18,8 +18,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-// ISR：后台写操作会通过 revalidatePath 主动失效，其余时间直接返回缓存，避免每次请求都打库
-export const revalidate = 60;
+// 页面由根布局统一按请求动态渲染；写操作后刷新 sitemap 与 llms
 
 export default async function Home() {
   const data = await fetchHomeData();

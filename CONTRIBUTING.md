@@ -24,7 +24,7 @@ pnpm lint    # eslint + tsc --noEmit + node --test，跑这一个即可
 pnpm build   # 改了页面、路由或构建配置时再跑
 ```
 
-`pnpm lint` 会加载 `.env.local` 吗？不会：lint 与测试都不碰 Supabase；只有 `pnpm build` 需要环境变量。
+`pnpm lint` 会加载 `.env.local` 吗？不会：lint 与测试都不碰 Supabase；`pnpm dev` 与 `pnpm build` 需要环境变量。
 
 ## 提交信息
 
@@ -39,7 +39,7 @@ pnpm build   # 改了页面、路由或构建配置时再跑
 - UI 用 HeroUI 组件 + Tailwind utility，自研前先查 `heroui-react` skill；本地 `.heroui-docs/react` 存在时优先查对应文档
 - 组件目录入口统一 `index.tsx`
 - 数据库操作必须经过 RLS，不要引入绕过策略的服务端直连
-- 公开页是 ISR 预渲染的：写操作走 `/api`，并在成功后调用 `revalidatePublicPages()`
+- 公开页（首页、`/c/[id]`、登录页）按请求动态渲染；内容写操作走 `/api`，成功后调用 `revalidatePublicPages()` 刷新 sitemap 与 llms
 - `src/lib/supabase/*.ts`、`src/types/table-types.ts`、`eslint.config.mjs` 属禁改文件，改动前先开 issue 讨论
 - 禁止把 `NEXT_PUBLIC_*` 之外的密钥写进代码或提交
 
@@ -54,4 +54,4 @@ pnpm build   # 改了页面、路由或构建配置时再跑
 1. 开 issue 或 discussion 说明要解决的问题（小的文档/拼写修正可直接提 PR）
 2. 一个 PR 只做一件事，避免夹带无关重构
 3. 填完 PR 模板里的验证结果，尤其是 `pnpm lint` 与 `pnpm build` 的实际输出
-4. CI 全绿后由维护者合并；依赖类 PR 由 Dependabot 在检查通过后自动合并
+4. CI 全绿后由维护者合并；Dependabot 自动合并普通 patch/minor，`next` 与 `@next/*` 保留人工评审

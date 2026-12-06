@@ -213,7 +213,7 @@ create policy "logos_authenticated_write"
 grant usage on schema public to anon, authenticated, service_role;
 
 -- 管理员需要完整读写；匿名访客只保留公开列的读权限，
--- 避免 email / user_id 通过 REST 接口被直接 SELECT 出来。
+-- 避免 user_id 通过 REST 接口被直接 SELECT 出来。
 -- 列清单必须与 src/lib/server/columns.ts 保持一致。
 revoke all on public.ds_categorys, public.ds_websites from anon;
 

@@ -37,7 +37,7 @@ jobs:
         run: pnpm lint
 
   build:
-    # 公开页在构建期读库（ISR 预渲染），需要真实的 Supabase 环境变量；
+    # 构建期需要读取 Supabase 数据生成 SEO 路由，因此需要真实环境变量；
     # fork 的 PR 拿不到 secrets，所以只在 main 上跑。
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

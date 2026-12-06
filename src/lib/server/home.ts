@@ -9,8 +9,8 @@ import { sortWebsites } from "@/lib/server/sort";
 /**
  * @description: 首页与分类页数据（全部分类 + 网站）。
  *
- * 读库走公开只读客户端（不带 cookies），页面才能被 ISR 预渲染并缓存；
- * 查询与排序逻辑与 /api/categorys 保持一致，供 RSC 页面复用。
+ * 读库走公开只读客户端（不带 cookies），供动态 RSC 页面与 SEO 路由共用；
+ * 查询与排序逻辑与 /api/categorys 保持一致。
  * React.cache 保证同一请求内多处调用（如 generateMetadata 与页面本身）只查一次库。
  */
 export const fetchHomeData = cache(async (): Promise<Category[]> => {

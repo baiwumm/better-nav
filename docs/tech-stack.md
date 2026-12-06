@@ -19,13 +19,13 @@ Next.js 16 + React 19 + HeroUI v3 + Tailwind CSS v4 + Supabase + SWR + TanStack 
 
 其余变量（站点名 / 描述 / ICP / 统计 ID 等）全部可选：留空则不渲染对应区块或从 metadata 中省略。完整清单与示例值见根目录 [`.env.example`](../.env.example)。
 
-作者信息（昵称 / bio / 头像）不走环境变量：统一从 GitHub 账户自动拉取（用户名取自 `package.json` 的 git 地址 owner，显示信息带一天缓存），见 `src/lib/author.ts`。用户菜单的头像按「GitHub 身份头像 → 登录资料头像 → 本地 `public/avatar.png`」兜底，见 `src/lib/user-profile.ts`。
+作者展示名固定为 GitHub 用户名（取自 `package.json` 的 git 地址 owner）；bio 与头像运行时从 GitHub 账户拉取并缓存一天，见 `src/lib/author.ts`。用户菜单头像按「GitHub 身份头像 → 登录资料头像 → 本地 `public/avatar.png`」兜底，见 `src/lib/user-profile.ts`。
 
 配置步骤、初始化 SQL 的执行方式与部署验证见 [supabase-deployment.md](./supabase-deployment.md)。
 
-另有 `DATABASE_URL`（数据库直连串）与 `SUPABASE_SECRET_KEY`（`sb_secret_` 密钥，可调 Auth Admin API）两个**本地运维变量**：应用运行时不读取，仅本地 `.env` 里供管理脚本（直连改库、批量管理用户）使用。因此它们不进 `.env.example`、不配到 Vercel；都是机密，不得加 `NEXT_PUBLIC_` 前缀。
+另有 `DATABASE_URL`（数据库直连串）与 `SUPABASE_SECRET_KEY`（`sb_secret_` 密钥，可调 Auth Admin API）两个**本地运维变量**：应用运行时不读取，仅供本地 CLI / SQL 工具使用。因此它们不进 `.env.example`、不配到 Vercel；都是机密，不得加 `NEXT_PUBLIC_` 前缀。
 
-运行时读取 `.env.local`（已被 gitignore，不提交）。新增环境变量时同步更新 `.env.example` 与 README 的环境变量清单。
+Next.js 运行时会加载 `.env.local` 与 `.env`（均已被 gitignore，不提交）。新增环境变量时同步更新 `.env.example` 与 README 的环境变量清单。
 
 ## 站点级常量兜底
 
@@ -41,9 +41,8 @@ SEO 相关常量也在同一处，改动前先看清各自用途：
 
 ## 公开页的渲染与缓存
 
-首页与 `/c/[id]` 都是 ISR 预渲染（`revalidate = 60`），依赖两条硬约束：
+首页、`/c/[id]` 与登录页由根布局统一按请求动态渲染，保证 CSP nonce 在响应头与 HTML 脚本中逐请求一致。公开数据仍通过 `getSupabasePublicClient()`（`src/lib/server/public-client.ts`）读取，避免把用户 cookie 带入公开查询。
 
-- 公开页读库必须走 `getSupabasePublicClient()`（`src/lib/server/public-client.ts`）。换成 `getSupabaseServerClient()` 会因内部的 `cookies()` 让路由退回动态渲染，缓存与 `revalidate` 一起失效
-- 内容写操作必须走 `/api`，并在写库成功后调用 `revalidatePublicPages()`（`src/lib/server/revalidate.ts`），否则页面会停在旧缓存
+内容写操作必须走 `/api`，并在写库成功后调用 `revalidatePublicPages()`（`src/lib/server/revalidate.ts`），刷新布局以及 `sitemap.xml`、`llms.txt`。
 
-`sitemap.xml`、`llms.txt` 与首页共用同一份查询，`lastmod` 取自数据库的 `updated_at`，不是请求时间。
+`sitemap.xml` 按小时重新生成，`lastmod` 取自数据库的 `updated_at`，不是请求时间；`llms.txt` 同样按小时重新生成，OG 图为构建期静态生成。

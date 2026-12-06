@@ -7,7 +7,7 @@
 项目使用 ESLint + Prettier 进行代码格式化：
 
 ```bash
-pnpm lint          # 检查代码（ESLint + tsc --noEmit + pnpm test）
+pnpm lint          # 检查代码（ESLint 零告警 + tsc --noEmit + pnpm test）
 pnpm lint:fix      # 自动修复
 pnpm test          # 仅跑单元测试
 ```
@@ -19,7 +19,7 @@ pnpm test          # 仅跑单元测试
 - 组件属性排序：callbacksLast > shorthandFirst > reservedFirst
 - 自闭合组件标签：`<Component />` 而非 `<Component></Component>`
 - `return` 语句前必须空一行
-- 不写 `console.*` 调试输出（ESLint `no-console` 规则为 warn 级：会告警，但不会让 `pnpm lint` 失败）
+- 不写 `console.*` 调试输出（`no-console` 为 warn，但 `pnpm lint` 使用 `--max-warnings 0`，因此同样会失败）
 
 ## TypeScript 规范
 
@@ -29,7 +29,7 @@ pnpm test          # 仅跑单元测试
 
 ## 单元测试
 
-项目用 **Node 24 自带的 `node --test`**，不引入 jest/vitest。Node 24 可直接执行 `.ts`，
+项目用 **Node.js >= 22.18 自带的 `node --test`**（CI 使用 Node 24），不引入 jest/vitest。Node 可直接执行 `.ts`，
 所以测试文件里 `import ... from "../src/lib/utils.ts"` 这类显式扩展名原生可解析
 （`tsconfig.json` 里对应开了 `allowImportingTsExtensions`）。
 
@@ -39,9 +39,9 @@ pnpm test          # 仅跑单元测试
 - `tests/sort.test.ts` — `sortWebsites` 四层排序优先级、非变异语义（防回归到原地 `.sort()`）
 - `tests/utils.test.ts` — `formatBytes`（含越界收敛）、`get`、`responseMessage`、`formatDate`
 - `tests/user-profile.test.ts` — 头像候选链（GitHub 身份 > 登录资料 > 本地兜底）与展示名回退链
-- `tests/auth-redirect.test.ts` — OAuth 失败码归一化（`error_code=signup_disabled` 优先）与提示文案
+- `tests/auth-redirect.test.ts` — OAuth 失败码归一化（`error_code=signup_disabled` 优先）、提示文案与安全站内回跳
 - `tests/website-fields.test.ts` — 站点可写字段白名单、类型校验与 https 链接校验（`src/lib/server/website-fields.ts`）
-- `tests/list-query.test.ts` — 列表接口分页解析（条数封顶）与 `LIKE` 通配符转义（`src/lib/list-query.ts`）
+- `tests/list-query.test.ts` — 列表接口分页解析（条数封顶）、服务端排序白名单与 `LIKE` 通配符转义（`src/lib/list-query.ts`）
 - `tests/icp-links.test.ts` — 页脚备案链接按环境变量生成，未配置不渲染（`src/lib/icp-links.ts`）
 
 接口路由本身无法在 `node --test` 下运行，入参校验逻辑一律抽成 `src/lib` 下的纯函数再测，不要写在 route 文件里。

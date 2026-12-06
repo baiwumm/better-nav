@@ -90,7 +90,7 @@ NEXT_PUBLIC_GOOGLE_ID=
 NEXT_PUBLIC_CLARITY_ID=
 ```
 
-复制 [`.env.example`](./.env.example) 为 `.env.local` 后填写。作者昵称、bio、头像不走环境变量，运行时从 GitHub 账户自动拉取。
+复制 [`.env.example`](./.env.example) 为 `.env.local` 后填写。作者展示名固定为 GitHub 用户名，bio 与头像运行时从 GitHub 账户拉取。
 
 ## 🍀 Supabase 与部署
 

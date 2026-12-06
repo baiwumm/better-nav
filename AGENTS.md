@@ -11,7 +11,7 @@ Better Nav：基于 Next.js 16 + React 19 + HeroUI v3 + Tailwind CSS v4 + Supaba
 
 | 场景 | 文档 |
 |------|------|
-| 配置环境变量、新增站点常量、调整公开页缓存 | [docs/tech-stack.md](./docs/tech-stack.md) |
+| 配置环境变量、新增站点常量、调整公开页渲染与 SEO 缓存 | [docs/tech-stack.md](./docs/tech-stack.md) |
 | 写代码、补测试、提交前 | [docs/code-standards.md](./docs/code-standards.md) |
 | 数据库 / RLS / 存储桶改动（必读） | [docs/database.md](./docs/database.md) |
 | 优化 / 重构 / 代码审查前（必读，已定论勿重复评估） | [docs/tech-debt.md](./docs/tech-debt.md) |
@@ -23,7 +23,7 @@ Better Nav：基于 Next.js 16 + React 19 + HeroUI v3 + Tailwind CSS v4 + Supaba
 |------|------|
 | 安装依赖 | `pnpm install` |
 | 本地开发 | `pnpm dev` |
-| 提交前检查 | `pnpm lint`（= `eslint && tsc --noEmit && pnpm test`，跑这一个即可） |
+| 提交前检查 | `pnpm lint`（= `eslint --max-warnings 0 && tsc --noEmit && pnpm test`，跑这一个即可） |
 | 仅单元测试 | `pnpm test` |
 | 生产构建 | `pnpm build` |
 
@@ -63,6 +63,6 @@ node "<ai-commit-trailer skill 目录>/scripts/normalize.mjs" check --message .g
 - UI 基于 HeroUI 组件搭建，样式用 Tailwind CSS utility；HeroUI 覆盖不到的需求先查文档，确认无解再询问人工
 - 客户端数据获取走 SWR：hook 在 `src/hooks/use-swr.ts`，fetcher 与全局配置在 `src/lib/swr.ts`
 - 任何数据库操作必须经过 RLS 策略（表结构与易踩坑细节见 docs/database.md）
-- 公开页（首页、`/c/[id]`）是 ISR 预渲染的：内容写操作必须走 `/api`，并在写库成功后调用 `revalidatePublicPages()`，否则页面会静默停在旧缓存
+- 公开页（首页、`/c/[id]`、登录页）按请求动态渲染，保证 CSP nonce 逐请求一致；内容写操作必须走 `/api`，并在写库成功后调用 `revalidatePublicPages()` 刷新 sitemap 与 llms
 - 组件目录入口统一命名 `index.tsx`
 - 项目规范之间冲突时（如 HeroUI 用法与 Vercel 建议相悖），停下询问人工，不自行取舍
