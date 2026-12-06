@@ -38,6 +38,9 @@ const TagInputs: FC<TagInputsProps> = ({ value = [], onChange }) => {
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLInputElement>) => {
+      // 中文等输入法组词期间的回车是「上屏」而非「添加」：此时按回车会把半截拼音加成标签
+      if (e.nativeEvent.isComposing) return;
+
       if (e.key === "Enter") {
         e.preventDefault();
         addTag(inputValue);
