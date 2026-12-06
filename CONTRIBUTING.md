@@ -30,13 +30,13 @@ pnpm build   # 改了页面、路由或构建配置时再跑
 
 使用 Conventional Commits（`feat` / `fix` / `docs` / `style` / `refactor` / `test` / `chore` / `perf`）。
 
-会话中有 AI 参与时，按 `ai-commit-trailer` skill 追加 trailer 块，要点见 `AGENTS.md` 的「AI 参与的提交」一节。
+会话中有 AI 参与时，按用户级 `ai-commit-trailer` skill（不在仓库内）追加 trailer 块，要点见 `AGENTS.md` 的「AI 参与的提交」一节。
 
 ## 代码约定（摘要）
 
 完整清单见 `AGENTS.md`，最常踩的几条：
 
-- UI 用 HeroUI 组件 + Tailwind utility，自研前先查 `.heroui-docs/react`
+- UI 用 HeroUI 组件 + Tailwind utility，自研前先查 `heroui-react` skill；本地 `.heroui-docs/react` 存在时优先查对应文档
 - 组件目录入口统一 `index.tsx`
 - 数据库操作必须经过 RLS，不要引入绕过策略的服务端直连
 - 公开页是 ISR 预渲染的：写操作走 `/api`，并在成功后调用 `revalidatePublicPages()`

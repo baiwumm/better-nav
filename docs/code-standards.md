@@ -66,4 +66,4 @@ chore: 构建/工具变动
 revert: 回退
 ```
 
-会话中有 AI 参与时，必须按 `ai-commit-trailer` skill 追加 trailer：`Co-authored-by` 只写产品名与 registry 邮箱，模型名只进 `Assisted-by`。完整规则见 [AGENTS.md](../AGENTS.md) 的「AI 参与的提交」，提交前用该 skill 的 `check` 自检。
+会话中有 AI 参与时，必须按用户级 `ai-commit-trailer` skill（不在仓库内）追加 trailer：`Co-authored-by` 只写产品名与 registry 邮箱，模型名只进 `Assisted-by`。完整规则见 [AGENTS.md](../AGENTS.md) 的「AI 参与的提交」，提交前用该 skill 的 `check` 自检。

@@ -1,6 +1,6 @@
 # Better Nav - AI 编程助手指南
 
-> 使用任何 HeroUI 组件前，先查 `.heroui-docs/react` 对应文档（组件文档在 `components/` 下按分类组织）。
+> 使用任何 HeroUI 组件前，先查 `heroui-react` skill；若本地 `.heroui-docs/react` 存在，优先查对应组件文档（组件文档在 `components/` 下按分类组织）。
 > 所有代码产出（新建组件/页面、数据获取、重构、性能优化）遵循 `.agents/skills/vercel-react-best-practices` 性能规范。
 
 ## 项目
@@ -31,7 +31,7 @@ Better Nav：基于 Next.js 16 + React 19 + HeroUI v3 + Tailwind CSS v4 + Supaba
 
 ### AI 参与的提交
 
-会话中有 AI 参与时，正文后空一行追加连续的 trailer 块。写法以 `ai-commit-trailer` skill 为唯一规范，本文只记要点：
+会话中有 AI 参与时，正文后空一行追加连续的 trailer 块。写法以用户级 `ai-commit-trailer` skill（不在仓库内）为唯一规范，本文只记要点：
 
 - `Co-authored-by` 只写产品名 + registry 邮箱，模型名不得写进姓名（GitHub 会把括号里的模型当成字面显示名）
 - `Assisted-by` 仅作披露（GitHub 不解析），格式为 `host:model`

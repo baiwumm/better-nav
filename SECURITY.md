@@ -25,7 +25,7 @@
 ## 不在范围内
 
 - Supabase 平台自身的漏洞（请报告给 Supabase）
-- 依赖库自身的漏洞（由 Dependabot 与 CodeQL 跟踪；也可直接提 issue）
+- 依赖库自身的漏洞（由 Dependabot 跟踪；也可直接提 issue）
 - 需要物理接触或已获得设备控制权才能利用的问题
 
 ## 请不要附带真实密钥
