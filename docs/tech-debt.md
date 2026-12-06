@@ -16,3 +16,4 @@
 | `llms.txt` 收益不可验证 | 只对会解析机器可读清单的引擎有意义，Google 官方明确说不需要。保持输出正确即可，不要围绕它做优化 |
 | TypeScript 7 暂缓 | `typescript-eslint` 尚未支持 TS 7，当前继续使用 TypeScript 6 |
 | 会话 Cookie HttpOnly 暂缓 | 当前 Supabase SSR 方案需要浏览器读取会话，暂不调整认证架构 |
+| 生产触发器与初始化脚本不一致 | 生产库使用 `handle_ds_*` 触发器，`schema.sql` 使用 `set_updated_at`；当前已修复 email 引用，但两套触发器模型仍需人工决定是否统一 |

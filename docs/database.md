@@ -24,6 +24,7 @@
 
 1. `visitCount`、`commonlyUsed` 是带引号的驼峰列名，前端类型与 PostgREST 返回字段直接使用它们，不要在没牵动类型和列定义的情况下改名
 2. `ds_websites.category_id` 外键故意不加 `on delete cascade`，分类下仍有站点时删除分类会被拒绝，避免连带删站点数据
+3. 生产库保留 `handle_ds_categorys_insert` / `handle_ds_websites_insert` 等自定义触发器，与 `schema.sql` 的 `set_updated_at` 模型并存；删除列或修改字段时必须同步检查触发器函数，避免引用已删除列
 
 ## 相关文档
 
