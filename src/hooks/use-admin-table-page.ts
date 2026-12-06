@@ -61,6 +61,11 @@ export interface AdminTablePage<TData extends RowData> {
   resetQuery: VoidFunction;
   /** 增删改成功后强制刷新当前列表（绕过去重缓存） */
   handleRefresh: VoidFunction;
+  /**
+   * 删除成功后调用：当前页只剩被删的行且不在首页时回退一页（分页变化会自动重新查询），
+   * 否则停在空页上；其余情况等价于 handleRefresh
+   */
+  refreshAfterDelete: (removedCount?: number) => void;
 }
 
 export function useAdminTablePage<TData extends RowData>({
@@ -174,6 +179,20 @@ export function useAdminTablePage<TData extends RowData>({
     setRowSelection({});
   }, [query]);
 
+  const refreshAfterDelete = useCallback(
+    (removedCount = 1) => {
+      // list 来自 keepPreviousData，即当前页已展示的行；删完这页就空了，退回上一页
+      if (list.length <= removedCount && pagination.pageIndex > 0) {
+        table.setPageIndex(pagination.pageIndex - 1);
+
+        return;
+      }
+
+      mutate();
+    },
+    [list, pagination.pageIndex, table, mutate],
+  );
+
   return {
     data,
     loading,
@@ -187,5 +206,6 @@ export function useAdminTablePage<TData extends RowData>({
     handleSearch,
     resetQuery,
     handleRefresh,
+    refreshAfterDelete,
   };
 }

@@ -117,6 +117,7 @@ const Websites: FC = () => {
     handleSearch,
     resetQuery,
     handleRefresh,
+    refreshAfterDelete,
   } = useAdminTablePage<Website>({
     endpoint: "/websites",
     filters,
@@ -149,7 +150,8 @@ const Websites: FC = () => {
             timeout: 2000,
             indicator: <CircleCheckFill />,
           });
-          handleRefresh();
+          // 当前页删空时自动退回上一页，否则停在空页
+          refreshAfterDelete();
         }
       },
     },
@@ -174,7 +176,12 @@ const Websites: FC = () => {
             },
           );
           setRowSelection({});
-          handleRefresh();
+          // 批量删除可能把当前页删空，交由 hook 判断是否退回上一页
+          if (action === "delete") {
+            refreshAfterDelete(count);
+          } else {
+            handleRefresh();
+          }
         }
       },
     });

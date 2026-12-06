@@ -77,25 +77,32 @@ const Categorys: FC = () => {
     [delDialogState],
   );
 
-  const { loading, total, table, handleSearch, resetQuery, handleRefresh } =
-    useAdminTablePage<Category>({
-      endpoint: "/categorys",
-      filters,
-      initialFilters: INITIAL_FILTERS,
-      initialColumnVisibility: INITIAL_COLUMN_VISIBILITY,
-      buildColumns: useCallback(
-        ({
-          page,
-          pageSize,
-        }: {
-          page: number;
-          pageSize: number;
-        }): AppColumnDef<Category>[] =>
-          getColumns({ handleEdit, handleDel, page, pageSize }),
-        [handleEdit, handleDel],
-      ),
-      getRowId: (row) => row.id,
-    });
+  const {
+    loading,
+    total,
+    table,
+    handleSearch,
+    resetQuery,
+    handleRefresh,
+    refreshAfterDelete,
+  } = useAdminTablePage<Category>({
+    endpoint: "/categorys",
+    filters,
+    initialFilters: INITIAL_FILTERS,
+    initialColumnVisibility: INITIAL_COLUMN_VISIBILITY,
+    buildColumns: useCallback(
+      ({
+        page,
+        pageSize,
+      }: {
+        page: number;
+        pageSize: number;
+      }): AppColumnDef<Category>[] =>
+        getColumns({ handleEdit, handleDel, page, pageSize }),
+      [handleEdit, handleDel],
+    ),
+    getRowId: (row) => row.id,
+  });
 
   // 删除分类
   const { loading: delLoading, trigger: fetchDelCategory } = useSwrMutation(
@@ -109,7 +116,8 @@ const Categorys: FC = () => {
             timeout: 2000,
             indicator: <CircleCheckFill />,
           });
-          handleRefresh();
+          // 当前页删空时自动退回上一页，否则停在空页
+          refreshAfterDelete();
         }
       },
     },
