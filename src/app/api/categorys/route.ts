@@ -7,11 +7,21 @@ import { PUBLIC_CATEGORY_SELECT } from "@/lib/server/columns";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { sortWebsites } from "@/lib/server/sort";
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
-import { containsPattern, parsePagination } from "@/lib/list-query";
+import {
+  containsPattern,
+  parseListSort,
+  parsePagination,
+} from "@/lib/list-query";
 import { RESPONSE, responseMessage } from "@/lib/utils";
 
 // 可写入字段白名单：id / user_id / email / created_at / updated_at 由数据库生成，不接受客户端传入
 const ALLOWED_INSERT_FIELDS = ["name", "desc", "sort"] as const;
+const ALLOWED_SORT_FIELDS = [
+  "name",
+  "sort",
+  "created_at",
+  "updated_at",
+] as const;
 
 /**
  * @description: 查询分类列表
@@ -23,10 +33,11 @@ export async function GET(request: NextRequest) {
     // 解析 URL 查询参数
     const searchParams = request.nextUrl.searchParams;
     const pagination = parsePagination(searchParams);
+    const sort = parseListSort(searchParams, ALLOWED_SORT_FIELDS);
     const name = searchParams.get("name");
 
     // 判断参数
-    if (!pagination) {
+    if (!pagination || sort === null) {
       return NextResponse.json(
         responseMessage(null, "参数错误", RESPONSE.ERROR),
       );
@@ -42,13 +53,17 @@ export async function GET(request: NextRequest) {
     let sqlQuery = supabase
       .from("ds_categorys")
       .select(PUBLIC_CATEGORY_SELECT, { count: "exact" })
-      .range(start, end)
-      .order("sort", {
-        ascending: false,
-      })
-      .order("created_at", {
-        ascending: false,
-      });
+      .range(start, end);
+
+    if (sort) {
+      sqlQuery = sqlQuery
+        .order(sort.field, { ascending: sort.ascending })
+        .order("created_at", { ascending: false });
+    } else {
+      sqlQuery = sqlQuery
+        .order("sort", { ascending: false })
+        .order("created_at", { ascending: false });
+    }
 
     // 判断查询参数
     if (name) {

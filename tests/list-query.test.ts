@@ -7,6 +7,7 @@ import {
   MAX_PAGE_SIZE,
   containsPattern,
   escapeLike,
+  parseListSort,
   parsePagination,
 } from "../src/lib/list-query.ts";
 
@@ -17,10 +18,16 @@ function query(params: Record<string, string | number>) {
 }
 
 test("parsePagination 缺省或空串时回落到默认分页", () => {
-  const fallback = { pageIndex: DEFAULT_PAGE_INDEX, pageSize: DEFAULT_PAGE_SIZE };
+  const fallback = {
+    pageIndex: DEFAULT_PAGE_INDEX,
+    pageSize: DEFAULT_PAGE_SIZE,
+  };
 
   assert.deepEqual(parsePagination(query({})), fallback);
-  assert.deepEqual(parsePagination(query({ pageIndex: "", pageSize: "" })), fallback);
+  assert.deepEqual(
+    parsePagination(query({ pageIndex: "", pageSize: "" })),
+    fallback,
+  );
 });
 
 test("parsePagination 接受合法分页参数", () => {
@@ -60,4 +67,31 @@ test("escapeLike 转义通配符与转义符", () => {
 test("containsPattern 包成包含匹配且保留字面量语义", () => {
   assert.equal(containsPattern("git"), "%git%");
   assert.equal(containsPattern("50%_off"), "%50\\%\\_off%");
+});
+
+test("parseListSort 未提供排序时返回 undefined", () => {
+  assert.equal(parseListSort(query({}), ["name", "sort"]), undefined);
+});
+
+test("parseListSort 接受白名单字段与方向", () => {
+  assert.deepEqual(
+    parseListSort(query({ sort: "name", order: "asc" }), ["name", "sort"]),
+    { field: "name", ascending: true },
+  );
+  assert.deepEqual(parseListSort(query({ sort: "sort" }), ["name", "sort"]), {
+    field: "sort",
+    ascending: false,
+  });
+});
+
+test("parseListSort 拒绝非法字段与方向", () => {
+  assert.equal(
+    parseListSort(query({ sort: "user_id" }), ["name", "sort"]),
+    null,
+  );
+  assert.equal(
+    parseListSort(query({ sort: "name", order: "sideways" }), ["name", "sort"]),
+    null,
+  );
+  assert.equal(parseListSort(query({ order: "asc" }), ["name", "sort"]), null);
 });

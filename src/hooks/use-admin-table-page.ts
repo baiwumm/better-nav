@@ -81,6 +81,16 @@ export function useAdminTablePage<TData extends RowData>({
     useState<PaginationState>(DEFAULT_PAGINATION);
   // 排序
   const [sorting, setSorting] = useState<SortingState>([]);
+  const sortParams = useMemo(() => {
+    const sort = sorting[0];
+
+    return sort
+      ? {
+          sort: sort.id,
+          order: sort.desc ? ("desc" as const) : ("asc" as const),
+        }
+      : {};
+  }, [sorting]);
   // 受控列
   const [columnVisibility, setColumnVisibility] =
     useState<ColumnVisibilityState>(initialColumnVisibility ?? {});
@@ -88,10 +98,10 @@ export function useAdminTablePage<TData extends RowData>({
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const searchParams = useMemo(
-    () => ({ ...filters, ...pagination }),
-    [filters, pagination],
+    () => ({ ...filters, ...pagination, ...sortParams }),
+    [filters, pagination, sortParams],
   );
-  const [query, setQuery] = useState(searchParams);
+  const [query, setQuery] = useState<Record<string, unknown>>(searchParams);
   const { data, loading, mutate } = useSwrQuery<PaginatingResponse<TData>>(
     [endpoint, query],
     { keepPreviousData: true },
@@ -131,6 +141,7 @@ export function useAdminTablePage<TData extends RowData>({
   }, [mutate]);
 
   const resetQuery = useCallback(() => {
+    setSorting([]);
     setPagination(DEFAULT_PAGINATION);
     setQuery({ ...initialFiltersRef.current, ...DEFAULT_PAGINATION });
   }, []);
@@ -173,6 +184,26 @@ export function useAdminTablePage<TData extends RowData>({
       pageSize: pagination.pageSize,
     }));
   }, [pagination.pageIndex, pagination.pageSize]);
+
+  // 排序变化回到第一页并自动查询
+  useEffect(() => {
+    setPagination((prev) =>
+      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
+    );
+    setQuery((prev) => {
+      const next = { ...prev };
+
+      if ("sort" in sortParams) {
+        next.sort = sortParams.sort;
+        next.order = sortParams.order;
+      } else {
+        delete next.sort;
+        delete next.order;
+      }
+
+      return next;
+    });
+  }, [sortParams]);
 
   // 翻页 / 搜索 / 重置后清空勾选，避免隐藏页残留选中项
   useEffect(() => {

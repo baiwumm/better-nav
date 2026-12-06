@@ -16,6 +16,29 @@ export interface ListPagination {
   pageSize: number;
 }
 
+export interface ListSort {
+  field: string;
+  ascending: boolean;
+}
+
+/**
+ * @description: 解析列表排序参数。
+ * 未提供排序时返回 undefined；字段或方向非法时返回 null。
+ */
+export function parseListSort(
+  searchParams: URLSearchParams,
+  allowedFields: readonly string[],
+): ListSort | null | undefined {
+  const field = searchParams.get("sort");
+  const order = searchParams.get("order") ?? "desc";
+
+  if (!field && !searchParams.has("order")) return undefined;
+  if (!field || !allowedFields.includes(field)) return null;
+  if (order !== "asc" && order !== "desc") return null;
+
+  return { field, ascending: order === "asc" };
+}
+
 /**
  * @description: 解析 pageIndex / pageSize。
  * 非数字、页码为负、条数非正返回 null；条数超过上限时截断到 MAX_PAGE_SIZE，

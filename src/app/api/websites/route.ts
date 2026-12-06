@@ -11,8 +11,27 @@ import {
 } from "@/lib/server/website-fields";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
-import { containsPattern, parsePagination } from "@/lib/list-query";
+import {
+  containsPattern,
+  parseListSort,
+  parsePagination,
+} from "@/lib/list-query";
 import { RESPONSE, responseMessage } from "@/lib/utils";
+
+const ALLOWED_SORT_FIELDS = [
+  "name",
+  "desc",
+  "logo",
+  "tags",
+  "visitCount",
+  "sort",
+  "pinned",
+  "vpn",
+  "recommend",
+  "commonlyUsed",
+  "created_at",
+  "updated_at",
+] as const;
 
 /**
  * @description: 查询网站列表
@@ -24,11 +43,12 @@ export async function GET(request: NextRequest) {
     // 解析 URL 查询参数
     const searchParams = request.nextUrl.searchParams;
     const pagination = parsePagination(searchParams);
+    const sort = parseListSort(searchParams, ALLOWED_SORT_FIELDS);
     const name = searchParams.get("name");
     const category_id = searchParams.get("category_id");
 
     // 判断参数
-    if (!pagination) {
+    if (!pagination || sort === null) {
       return NextResponse.json(
         responseMessage(null, "参数错误", RESPONSE.ERROR),
       );
@@ -44,19 +64,19 @@ export async function GET(request: NextRequest) {
     let sqlQuery = supabase
       .from("ds_websites")
       .select(PUBLIC_WEBSITE_SELECT, { count: "exact" })
-      .range(start, end)
-      .order("pinned", {
-        ascending: false,
-      })
-      .order("sort", {
-        ascending: false,
-      })
-      .order("recommend", {
-        ascending: false,
-      })
-      .order("created_at", {
-        ascending: false,
-      });
+      .range(start, end);
+
+    if (sort) {
+      sqlQuery = sqlQuery
+        .order(sort.field, { ascending: sort.ascending })
+        .order("created_at", { ascending: false });
+    } else {
+      sqlQuery = sqlQuery
+        .order("pinned", { ascending: false })
+        .order("sort", { ascending: false })
+        .order("recommend", { ascending: false })
+        .order("created_at", { ascending: false });
+    }
 
     // 判断查询参数
     if (name) {
