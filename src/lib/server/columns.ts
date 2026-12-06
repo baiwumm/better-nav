@@ -17,5 +17,9 @@ export const PUBLIC_WEBSITE_FIELDS =
 export const PUBLIC_CATEGORY_SELECT =
   `${PUBLIC_CATEGORY_FIELDS},websites:ds_websites(${PUBLIC_WEBSITE_FIELDS})` as const;
 
+/** 后台分类列表只取计数，避免嵌套返回全部站点。 */
+export const ADMIN_CATEGORY_SELECT =
+  `${PUBLIC_CATEGORY_FIELDS},website_count` as const;
+
 export const PUBLIC_WEBSITE_SELECT =
   `${PUBLIC_WEBSITE_FIELDS},category:ds_categorys(${PUBLIC_CATEGORY_FIELDS})` as const;

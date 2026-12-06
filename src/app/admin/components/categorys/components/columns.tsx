@@ -44,7 +44,7 @@ export function getColumns({
       header: "站点个数",
       cell: ({ row }) => (
         <Chip color="success" variant="soft">
-          {row.original.websites?.length || 0}
+          {row.original.website_count ?? 0}
         </Chip>
       ),
     }),

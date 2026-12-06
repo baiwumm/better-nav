@@ -1,9 +1,8 @@
-import type { Category } from "@/types";
 import type { NextRequest } from "next/server";
 
 import { NextResponse } from "next/server";
 
-import { PUBLIC_CATEGORY_SELECT } from "@/lib/server/columns";
+import { ADMIN_CATEGORY_SELECT } from "@/lib/server/columns";
 import {
   badRequest,
   conflict,
@@ -11,7 +10,6 @@ import {
   unauthorized,
 } from "@/lib/server/api-response";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
-import { sortWebsites } from "@/lib/server/sort";
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
 import {
   containsPattern,
@@ -55,8 +53,8 @@ export async function GET(request: NextRequest) {
 
     // 查询 sql
     let sqlQuery = supabase
-      .from("ds_categorys")
-      .select(PUBLIC_CATEGORY_SELECT, { count: "exact" })
+      .from("ds_categorys_with_counts")
+      .select(ADMIN_CATEGORY_SELECT, { count: "exact" })
       .range(start, end);
 
     if (sort) {
@@ -80,14 +78,6 @@ export async function GET(request: NextRequest) {
     // 执行失败
     if (error) {
       return internalError("查询分类失败，请稍后重试");
-    }
-
-    if (data) {
-      data.forEach((category: Category) => {
-        if (category?.websites) {
-          category.websites = sortWebsites(category.websites);
-        }
-      });
     }
 
     return NextResponse.json(

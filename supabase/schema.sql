@@ -66,6 +66,22 @@ create table if not exists public.ds_websites (
 create index if not exists idx_ds_websites_category_id
   on public.ds_websites (category_id);
 
+-- 后台分类列表只读站点计数，避免嵌套返回全部站点。
+-- security_invoker 让视图沿用查询者的 RLS 权限。
+create or replace view public.ds_categorys_with_counts
+with (security_invoker = true)
+as
+select
+  c.id,
+  c.name,
+  c.sort,
+  c.created_at,
+  c.updated_at,
+  count(w.id)::integer as website_count
+from public.ds_categorys c
+left join public.ds_websites w on w.category_id = c.id
+group by c.id;
+
 -- 列名说明：visitCount / commonlyUsed 是历史遗留的驼峰列名，前端类型与
 -- PostgREST 返回字段都直接用它，改名会牵连一整条链路，故沿用。
 
@@ -209,6 +225,9 @@ grant select, insert, update, delete
 
 grant select (id, name, sort, created_at, updated_at)
   on public.ds_categorys to anon;
+
+grant select on public.ds_categorys_with_counts
+  to anon, authenticated, service_role;
 
 grant select (
   id, name, "desc", logo, url, tags, sort, pinned, vpn, recommend,

@@ -4,6 +4,7 @@ import type { PaginationState } from "@tanstack/react-table";
 export type Category = Columns & {
   name: string; // 分类名称
   websites?: Website[]; // 网站列表（只有分类查询会带，站点查询里的 category 不含）
+  website_count?: number; // 后台分类列表的站点计数（视图返回）
 };
 
 /** @description: 网站分类表单 */
