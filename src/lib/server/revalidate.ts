@@ -8,4 +8,6 @@ import { revalidatePath } from "next/cache";
  */
 export function revalidatePublicPages() {
   revalidatePath("/", "layout");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
 }
