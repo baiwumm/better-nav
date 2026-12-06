@@ -23,7 +23,7 @@
 </div>
 
 <div align="center">
-  <img alt="Better Nav —— 把常用网址收拾得干干净净" src="./public/cover.webp" width="1200" />
+  <img alt="Better Nav —— 把常用网址收拾得干干净净" src="./docs/assets/cover.webp" width="1200" />
 </div>
 
 ## 🌱 简介
@@ -36,11 +36,11 @@
 
 | 亮色模式 | 暗色模式 |
 | --- | --- |
-| ![亮色模式](./public/light.png) | ![暗色模式](./public/dark.png) |
+| ![亮色模式](./docs/assets/light.png) | ![暗色模式](./docs/assets/dark.png) |
 
 | 分类管理 | 站点列表 |
 | --- | --- |
-| ![分类列表](./public/categorys.png) | ![站点列表](./public/websites.png) |
+| ![分类列表](./docs/assets/categorys.png) | ![站点列表](./docs/assets/websites.png) |
 
 ## ☘️ 技术栈
 
