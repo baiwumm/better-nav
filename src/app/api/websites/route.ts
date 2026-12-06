@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
 
       // 判断是否违反唯一性约束（PostgreSQL 错误代码 23505）
       if (error.code === "23505") {
-        return conflict("网站名称已存在！");
+        return conflict("同一分类下网站名称已存在！");
       }
 
       return internalError("新增网站失败，请稍后重试");

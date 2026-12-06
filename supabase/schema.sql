@@ -55,7 +55,7 @@ create table if not exists public.ds_websites (
   email          text,
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now(),
-  constraint ds_websites_name_key unique (name),
+  constraint ds_websites_name_category_id_key unique (name, category_id),
   -- 故意不加 on delete cascade：分类下还有站点时删除分类会被外键拒绝，
   -- 级联会连带删掉站点数据（与线上现有行为一致）
   constraint ds_websites_category_id_fkey foreign key (category_id)
