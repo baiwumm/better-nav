@@ -3,7 +3,7 @@
 import type React from "react";
 import type { ChangeEvent, DragEvent, InputHTMLAttributes } from "react";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { formatBytes } from "@/lib/utils";
 
@@ -56,6 +56,12 @@ export interface FileWithPreview {
   preview?: string;
 }
 
+function revokePreview(file: FileWithPreview) {
+  if (file.preview && file.file instanceof File) {
+    URL.revokeObjectURL(file.preview);
+  }
+}
+
 export function useFileUpload(
   options: FileUploadOptions = {},
 ): [FileUploadState, FileUploadActions] {
@@ -81,6 +87,17 @@ export function useFileUpload(
   });
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const stateRef = useRef(state);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
+    return () => {
+      stateRef.current.files.forEach(revokePreview);
+    };
+  }, []);
 
   // 解析 accept 为类型集合，避免每次校验重复 split（accept 变化时才重新解析）
   const acceptedTypes = useMemo(
@@ -149,15 +166,7 @@ export function useFileUpload(
   const clearFiles = useCallback(() => {
     setState((prev) => {
       // Clean up object URLs
-      for (const file of prev.files) {
-        if (
-          file.preview &&
-          file.file instanceof File &&
-          file.file.type.startsWith("image/")
-        ) {
-          URL.revokeObjectURL(file.preview);
-        }
-      }
+      prev.files.forEach(revokePreview);
 
       if (inputRef.current) {
         inputRef.current.value = "";
@@ -294,13 +303,8 @@ export function useFileUpload(
       setState((prev) => {
         const fileToRemove = prev.files.find((file) => file.id === id);
 
-        if (
-          fileToRemove &&
-          fileToRemove.preview &&
-          fileToRemove.file instanceof File &&
-          fileToRemove.file.type.startsWith("image/")
-        ) {
-          URL.revokeObjectURL(fileToRemove.preview);
+        if (fileToRemove) {
+          revokePreview(fileToRemove);
         }
 
         const newFiles = prev.files.filter((file) => file.id !== id);

@@ -49,6 +49,7 @@ const LogoUpload: FC<LogoUploadProps> = ({
       handleDrop,
       openFileDialog,
       getInputProps,
+      clearFiles,
     },
   ] = useFileUpload({
     maxFiles: 1,
@@ -76,6 +77,25 @@ const LogoUpload: FC<LogoUploadProps> = ({
     () => innerFile?.preview ?? defaultAvatar,
     [innerFile, defaultAvatar],
   );
+
+  const wasCropOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (wasCropOpenRef.current && !cropModalState.isOpen) {
+      clearFiles();
+      setCropImage(null);
+    }
+
+    wasCropOpenRef.current = cropModalState.isOpen;
+  }, [clearFiles, cropModalState.isOpen]);
+
+  useEffect(() => {
+    if (!innerFile?.preview || !(innerFile.file instanceof File)) return;
+
+    const preview = innerFile.preview;
+
+    return () => URL.revokeObjectURL(preview);
+  }, [innerFile]);
 
   // 保持最新的 onFileChange 引用，避免父组件重渲染导致重复通知
   const onFileChangeRef = useRef(onFileChange);
