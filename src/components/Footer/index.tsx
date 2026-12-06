@@ -5,41 +5,25 @@
  * @LastEditTime: 2026-08-05 15:25:26
  * @Description: 底部版权
  */
-import type { ReactNode } from "react";
-
 import { Chip, cn, Description, Link, Separator } from "@heroui/react";
 import Image from "next/image";
 
 import { ShimmeringText } from "@/components/ShimmeringText";
 import { getGithubAuthor } from "@/lib/author";
+import { buildIcpLinks, type IcpLink } from "@/lib/icp-links";
 import { APP_NAME } from "@/lib/site";
 import pkg from "#/package.json";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-interface Social {
-  icon?: ReactNode;
-  image?: string;
-  url: string;
-  label: string;
-}
+// 备案信息：对应环境变量未配置时不渲染
+const IcpLinks: IcpLink[] = buildIcpLinks({
+  NEXT_PUBLIC_ICP: process.env.NEXT_PUBLIC_ICP,
+  NEXT_PUBLIC_GUAN_ICP: process.env.NEXT_PUBLIC_GUAN_ICP,
+});
 
-// 备案信息
-const IcpLinks: Social[] = [
-  {
-    image: "/icp.png",
-    url: "https://beian.miit.gov.cn/#/Integrated/index",
-    label: process.env.NEXT_PUBLIC_ICP!,
-  },
-  {
-    image: "/gongan.png",
-    url: "https://beian.mps.gov.cn/#/query/webSearch",
-    label: process.env.NEXT_PUBLIC_GUAN_ICP!,
-  },
-];
-
-// 异步服务端组件：版权名自动跟随 GitHub 账户昵称（fetch 缓存一天），
-// 失败回退 package.json 的 author.name
+// 异步服务端组件：作者信息运行时从 GitHub 拉取（fetch 缓存一天），
+// 失败回退 package.json 的 author
 async function Footer() {
   const { name: authorName } = await getGithubAuthor();
 
@@ -104,7 +88,8 @@ async function Footer() {
         </a>
         . All rights reserved.
       </Description>
-      {/* 单列堆叠时三行全部居中；lg 起三列布局，备案行回到右对齐 */}
+      {/* 单列堆叠时三行全部居中；lg 起三列布局，备案行回到右对齐。
+          未配置备案时保留空列，版权行才能维持居中 */}
       <div className="flex gap-2 items-center flex-col sm:flex-row justify-self-center lg:justify-self-end whitespace-nowrap">
         {IcpLinks.map(({ image, url, label }) => (
           <Link
@@ -113,7 +98,7 @@ async function Footer() {
             href={url}
             target="_blank"
           >
-            <Image alt={label} height={14} src={image!} width={14} />
+            <Image alt={label} height={14} src={image} width={14} />
             <Description className="hover:text-accent transition-colors">
               {label}
             </Description>
