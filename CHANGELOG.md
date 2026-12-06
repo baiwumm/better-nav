@@ -1,5 +1,86 @@
 # Changelog
 
+## [4.1.0](https://github.com/baiwumm/better-nav/compare/v4.0.4...v4.1.0) (2026-12-06)
+
+### ✨ Features | 新功能
+
+* **admin:** 接入服务端列表排序 ([8ee8b2d](https://github.com/baiwumm/better-nav/commit/8ee8b2d898b78b99e77910c3a73241ba3c7008b7))
+* **db:** 网站名称改为分类内唯一 ([f2d1a51](https://github.com/baiwumm/better-nav/commit/f2d1a51fe709445c2886a7ecf6d8b1b4593e60e8))
+* **seo:** 补充 Google 与 Bing 站点所有权验证标记 ([5fa29bd](https://github.com/baiwumm/better-nav/commit/5fa29bda6ca149fb4aabd2ee23eb0ee6aec850e3))
+
+### 🐛 Bug Fixes | Bug 修复
+
+* **admin:** 标签输入在输入法组词期间不再响应回车 ([ac324ea](https://github.com/baiwumm/better-nav/commit/ac324ea9c0636552a6aded624842706ce35a3e39))
+* **admin:** 删除后当前页删空时自动退回上一页 ([81d1a8d](https://github.com/baiwumm/better-nav/commit/81d1a8d41e4ae58ec11e47b87395008c3d7b86e1))
+* **admin:** 释放 Logo 预览的 object URL ([351fde5](https://github.com/baiwumm/better-nav/commit/351fde5716be5983611dd00116e64d50f90455b1))
+* **api:** 列表接口限制每页条数并转义模糊查询通配符 ([c6ec4f3](https://github.com/baiwumm/better-nav/commit/c6ec4f368322dd59cc9a2fcdf3d832a920398085))
+* **api:** 统一错误状态码并隐藏内部异常 ([feafa16](https://github.com/baiwumm/better-nav/commit/feafa16620aee173e652e5130217ade655c64228))
+* **api:** 新增站点接口补字段白名单与类型校验 ([4895e4a](https://github.com/baiwumm/better-nav/commit/4895e4a2b1eb594c5fe6c29a316423eddf8e7167))
+* **auth:** 移除 proxy 的 code 遗留分支 ([7dc2d62](https://github.com/baiwumm/better-nav/commit/7dc2d62dfa9f375d5ba939ae189fc24e93881e42))
+* **cache:** 显式刷新 sitemap 与 llms ([a3a28a9](https://github.com/baiwumm/better-nav/commit/a3a28a9e43f8d813a977dde59813b1ebb439048f))
+* **db:** 修复删列后 INSERT 触发器引用 email ([cf8d68c](https://github.com/baiwumm/better-nav/commit/cf8d68c1b0df3bb15e0160377beb67e2b4fa54bc))
+* **deps:** 将 ESLint 固定到 9.39.5 ([8f519f2](https://github.com/baiwumm/better-nav/commit/8f519f23288192a5ea75a4041e4594eaf70b1af4))
+* **deps:** 升级 cross-spawn 与 minimatch 以修复安全告警 ([d490024](https://github.com/baiwumm/better-nav/commit/d4900248a58bfeb08bb7298e20986b7b0401f09a))
+* **footer:** 备案链接在环境变量未配置时不再渲染 ([9ada781](https://github.com/baiwumm/better-nav/commit/9ada781adb119035edd63155366722f4e7fd7fa1))
+* **lint:** 修复 OG 图片的跨平台 ESLint 误报 ([233d06d](https://github.com/baiwumm/better-nav/commit/233d06d59902c346f66329784b7708f95aac57c9))
+* **login:** 移除登录提交后 2 秒清空全部 toast 的逻辑 ([3a79eb2](https://github.com/baiwumm/better-nav/commit/3a79eb2f80f23b1d77339d3f4598d3a83ea42bed))
+* **login:** 支持安全回跳并优化登录交互 ([ac8c285](https://github.com/baiwumm/better-nav/commit/ac8c28571710599fcc16355748ee362ae2da7a05))
+* **metadata:** 仅保留文件约定 favicon ([ebea260](https://github.com/baiwumm/better-nav/commit/ebea260fac9fbaad7c01900414e4682d2685f9ce))
+* **security:** 对齐 CSP nonce 与动态脚本 ([c9fa5cc](https://github.com/baiwumm/better-nav/commit/c9fa5cc602634232c2fb8b1c0316b5a82e52bd14))
+* **security:** CSP 脚本策略改用 nonce ([9564e43](https://github.com/baiwumm/better-nav/commit/9564e43953742c6f6c426ab8cd4608338170bd1e))
+* **seo:** sitemap 读不到更新时间时省略 lastmod ([e93e7d6](https://github.com/baiwumm/better-nav/commit/e93e7d6df3db3af2da37cbc01a91cdda98cfed6d))
+* **storage:** 删除站点先删库再清理 Logo ([f8c4ef2](https://github.com/baiwumm/better-nav/commit/f8c4ef2d5fdeb3a0b1abd7229eeca5033df59d4a))
+* **swr:** 并行请求共享进度条引用计数 ([8c994b3](https://github.com/baiwumm/better-nav/commit/8c994b3ca155c68ca0b32419c87bb99669789d85))
+* **ui:** 移除全局路由转场动画 ([856a0ae](https://github.com/baiwumm/better-nav/commit/856a0ae93d85b2a6b4671d7c60b33c9eb9ebbb67))
+
+### 🎫 Chores | 其他更新
+
+* 声明 Node 版本约束并同步测试清单文档 ([2b1a6cb](https://github.com/baiwumm/better-nav/commit/2b1a6cbccadb54680eb22685b511c984c48fcb32))
+* **deps:** 升级 motion 到 15 ([512047f](https://github.com/baiwumm/better-nav/commit/512047f206ec126ba3485001b91648d6444086e9))
+* **deps:** 升级 Next 与常规依赖 ([095db3d](https://github.com/baiwumm/better-nav/commit/095db3d0f00c6fd3379a8188e60147e3ef84a646))
+* **deps:** 升级 theme-switch-animation 到 0.7.1 ([8b4570a](https://github.com/baiwumm/better-nav/commit/8b4570a6eb7aae9639e89a9f415c8cb9c2110a1f))
+* **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([#11](https://github.com/baiwumm/better-nav/issues/11)) ([9e4e01d](https://github.com/baiwumm/better-nav/commit/9e4e01dfbdbf84cf7bab8f35a4665af241661b4b))
+* **deps:** bump minimatch from 11.0.9 to 11.0.10 ([#12](https://github.com/baiwumm/better-nav/issues/12)) ([995246a](https://github.com/baiwumm/better-nav/commit/995246a09124998c4b9911bc84796b674b476a38))
+* **deps:** bump the npm-minor-patch group with 8 updates ([#10](https://github.com/baiwumm/better-nav/issues/10)) ([769bca3](https://github.com/baiwumm/better-nav/commit/769bca3dac28f33ee7d1e077af2559cea2bb4a36))
+* **env:** 清空示例备案号 ([23a8a23](https://github.com/baiwumm/better-nav/commit/23a8a231c35a3daa7c13606bddcbb432eda6137c))
+* **lint:** 启用核心规则并强化质量门禁 ([39cb9e3](https://github.com/baiwumm/better-nav/commit/39cb9e3402110972cedc7bfd45e1a26831cf12e3))
+
+### 📝 Documentation | 文档
+
+* 将项目文档同步为当前现状 ([d64d442](https://github.com/baiwumm/better-nav/commit/d64d4424ef1d2f660f6986165bc5acf2fe6e111f))
+* 删除已闭环审计与历史归档 ([2280f48](https://github.com/baiwumm/better-nav/commit/2280f48a528bc22e345b7a7532847da3df86eae5))
+* 校准安全扫描与 Agent 工具引用 ([bcf2ff6](https://github.com/baiwumm/better-nav/commit/bcf2ff6e73f5a9baa7b1bd3c1b5d68243ecafab3))
+* **audit:** 更新后续修复执行结果 ([27757e8](https://github.com/baiwumm/better-nav/commit/27757e83c4c98d51f1b704a35740deddae5675b1))
+* **audit:** 记录两项依赖与认证决策 ([39ef9b4](https://github.com/baiwumm/better-nav/commit/39ef9b4c5307dc4292ef690aed6c32fc9f4ce396))
+* **audit:** 记录审计修复进度与待决策项 ([f1de602](https://github.com/baiwumm/better-nav/commit/f1de6027e579678a22f4698754de00fdc1c67d33))
+* **audit:** 记录生产迁移与本地验证结果 ([f3804c7](https://github.com/baiwumm/better-nav/commit/f3804c7945bb8287149a51764cc937b4928335b1))
+* **auth:** 归档废弃的邮箱白名单迁移指南 ([fe21f64](https://github.com/baiwumm/better-nav/commit/fe21f64a1210ea4105119a60530f56b076f463e8))
+* **og:** 更正 OG 图片生成与缓存注释 ([232c684](https://github.com/baiwumm/better-nav/commit/232c684956d70d683b10e398de4d5a210873daf8))
+* **readme:** 将截图移出公开资源目录 ([3393a2a](https://github.com/baiwumm/better-nav/commit/3393a2a24a7d4adf77f2dfd2f0f1e584408a340f))
+
+### 💄 Styles | 风格
+
+* **font:** 恢复全文 Maple 字体 ([863b066](https://github.com/baiwumm/better-nav/commit/863b066dbeb99c150b240b49348d5c518f25313e))
+
+### ♻ Code Refactoring | 代码重构
+
+* **db:** 删除未使用的 email 列 ([e35a096](https://github.com/baiwumm/better-nav/commit/e35a09606e2ee6f216943dc0e1c4235527551fa1))
+* **hooks:** 精简客户端单例与重复校验 ([d2fd220](https://github.com/baiwumm/better-nav/commit/d2fd22036fbed93d326a781bd7fe5007fff26a44))
+* **utils:** 移除嵌套读取的 any 类型 ([c6bacf8](https://github.com/baiwumm/better-nav/commit/c6bacf809b83fb64fa91e7d09a9956a9d0739429))
+
+### ⚡ Performance Improvements | 性能优化
+
+* **admin:** 分类列表改读站点计数视图 ([3d92208](https://github.com/baiwumm/better-nav/commit/3d92208e13e69f3eb02e7f1d1210cf975dc0100b))
+* **font:** 正文使用系统字体 ([d55fd6f](https://github.com/baiwumm/better-nav/commit/d55fd6f386848ec94e35fd237b59d698399b0970))
+* **home:** 点击计数改公开 API 并延迟加载 Supabase ([81033e6](https://github.com/baiwumm/better-nav/commit/81033e6c92191aa6491fcb4f4a33df73a3467854))
+* **logo:** 裁剪后缩放并输出 WebP ([913a962](https://github.com/baiwumm/better-nav/commit/913a96294218c9007a94b240cd803ebd6d5c4ce3))
+
+### 🔧 Continuous Integration | CI 配置
+
+* 固定第三方 Action 并收紧发布权限 ([dc2e982](https://github.com/baiwumm/better-nav/commit/dc2e9828e28b7ea69f96f2e3d45206883ab8e2db))
+* 将 Next.js 依赖排除自动合并 ([8ffa736](https://github.com/baiwumm/better-nav/commit/8ffa73663e31ed51b9152af67a71b04793871085))
+* **deps:** 升级 fetch-metadata 到 v3.1.0 ([0bc1248](https://github.com/baiwumm/better-nav/commit/0bc12482d259dd20e72474dc9babc65e3411631c)), references [#9](https://github.com/baiwumm/better-nav/issues/9)
+
 ## [4.0.4](https://github.com/baiwumm/better-nav/compare/v4.0.3...v4.0.4) (2026-11-24)
 
 ### 🔧 Continuous Integration | CI 配置
