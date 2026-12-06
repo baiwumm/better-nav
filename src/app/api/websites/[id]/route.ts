@@ -1,27 +1,15 @@
 import type { NextRequest } from "next/server";
-import type { WebsiteSaveParams } from "@/types";
 
 import { NextResponse } from "next/server";
 
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
 import { buildLogoPath, validateLogoFile } from "@/lib/server/logo";
+import {
+  pickWebsiteFields,
+  validateWebsiteFieldTypes,
+} from "@/lib/server/website-fields";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { RESPONSE, responseMessage } from "@/lib/utils";
-
-// 可更新字段白名单：防止客户端篡改 id / user_id / visitCount 等受保护字段
-const ALLOWED_UPDATE_FIELDS = [
-  "category_id",
-  "name",
-  "desc",
-  "url",
-  "logo",
-  "sort",
-  "pinned",
-  "vpn",
-  "recommend",
-  "commonlyUsed",
-  "tags",
-] as const;
 
 /**
  * @description: 删除网站
@@ -139,7 +127,7 @@ export async function PUT(
     const formData = await request.formData();
     const file = formData.get("file");
 
-    let body: Partial<WebsiteSaveParams> | null = null;
+    let body: unknown = null;
 
     try {
       body = JSON.parse(String(formData.get("data") ?? "null"));
@@ -147,8 +135,13 @@ export async function PUT(
       return NextResponse.json(responseMessage(null, "参数错误", -1));
     }
 
-    // 仅保留白名单字段
-    const data = pickUpdateFields(body as Record<string, unknown>);
+    // 仅保留白名单字段（logo 由下方上传流程写入，不接受客户端传值）
+    const data = pickWebsiteFields(body as Record<string, unknown>);
+    const invalidReason = validateWebsiteFieldTypes(data);
+
+    if (invalidReason) {
+      return NextResponse.json(responseMessage(null, invalidReason, -1));
+    }
 
     let logoPath: string | null = null;
     let oldLogo: string | null = null;
@@ -225,14 +218,4 @@ export async function PUT(
   } catch (err) {
     return NextResponse.json(responseMessage(null, (err as Error).message, -1));
   }
-}
-
-/** 从请求体中仅提取白名单字段 */
-function pickUpdateFields(body: Record<string, unknown>) {
-  return Object.fromEntries(
-    ALLOWED_UPDATE_FIELDS.filter((key) => key in body).map((key) => [
-      key,
-      body[key],
-    ]),
-  ) as Partial<WebsiteSaveParams>;
 }

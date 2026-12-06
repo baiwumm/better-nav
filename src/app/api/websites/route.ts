@@ -1,12 +1,16 @@
 import type { NextRequest } from "next/server";
-import type { WebsiteSaveParams } from "@/types";
 
 import { NextResponse } from "next/server";
 
-import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
 import { PUBLIC_WEBSITE_SELECT } from "@/lib/server/columns";
 import { buildLogoPath, validateLogoFile } from "@/lib/server/logo";
+import {
+  isValidSiteUrl,
+  pickWebsiteFields,
+  validateWebsiteFieldTypes,
+} from "@/lib/server/website-fields";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
+import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
 import { RESPONSE, responseMessage } from "@/lib/utils";
 
 /**
@@ -111,7 +115,7 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData();
     const file = formData.get("file");
 
-    let data: Partial<WebsiteSaveParams> | null = null;
+    let data: unknown = null;
 
     try {
       data = JSON.parse(String(formData.get("data") ?? "null"));
@@ -119,7 +123,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(responseMessage(null, "参数错误", -1));
     }
 
-    if (!data?.name || !data?.url || !data?.category_id) {
+    // 仅保留可写字段白名单，防止篡改 id / user_id / email / visitCount / 时间戳
+    const fields = pickWebsiteFields(data as Record<string, unknown>);
+
+    // 必填项与类型校验都在服务端重做一遍，不依赖前端表单
+    if (
+      !fields.name ||
+      !fields.category_id ||
+      !isValidSiteUrl(fields.url) ||
+      validateWebsiteFieldTypes(fields)
+    ) {
       return NextResponse.json(responseMessage(null, "参数错误", -1));
     }
 
@@ -148,10 +161,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 2. 单条 INSERT 原子落库（含 id 与 logo 路径）
+    // 2. 单条 INSERT 原子落库（仅白名单字段 + 服务端生成的 id 与 Logo 路径）
     const { data: website, error } = await supabase
       .from("ds_websites")
-      .insert({ ...data, id: siteId, logo: logoPath })
+      .insert({ ...fields, id: siteId, logo: logoPath })
       .select()
       .single();
 
