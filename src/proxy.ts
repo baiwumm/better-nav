@@ -22,31 +22,33 @@ const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseWsOrigin = supabaseOrigin.replace(/^http/, "ws");
 
 // 只放行实际用到的第三方脚本与请求目标：GA、Clarity、Vercel Analytics、Supabase
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.clarity.ms https://va.vercel-scripts.com",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
-  [
-    "connect-src 'self'",
-    supabaseOrigin,
-    supabaseWsOrigin,
-    "https://www.google-analytics.com",
-    "https://*.google-analytics.com",
-    "https://*.analytics.google.com",
-    "https://stats.g.doubleclick.net",
-    "https://*.clarity.ms",
-    "https://c.bing.com",
-    "https://vitals.vercel-insights.com",
-  ]
-    .filter(Boolean)
-    .join(" "),
-  "frame-ancestors 'self'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join("; ");
+function buildContentSecurityPolicy(nonce: string) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://www.googletagmanager.com https://*.clarity.ms https://va.vercel-scripts.com`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    [
+      "connect-src 'self'",
+      supabaseOrigin,
+      supabaseWsOrigin,
+      "https://www.google-analytics.com",
+      "https://*.google-analytics.com",
+      "https://*.analytics.google.com",
+      "https://stats.g.doubleclick.net",
+      "https://*.clarity.ms",
+      "https://c.bing.com",
+      "https://vitals.vercel-insights.com",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join("; ");
+}
 
 export default async function proxy(request: NextRequest) {
   let response = await updateSession(request);
@@ -74,7 +76,12 @@ export default async function proxy(request: NextRequest) {
 
   // 开发模式下 Next 需要 eval 与 HMR websocket，CSP 只在生产环境启用
   if (process.env.NODE_ENV === "production") {
-    response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+    const nonce = crypto.randomUUID();
+
+    response.headers.set(
+      "Content-Security-Policy",
+      buildContentSecurityPolicy(nonce),
+    );
   }
 
   return response;
