@@ -32,7 +32,7 @@ const logoAsset = publicAssetToDataUrl("logo.png");
 const previewAsset = publicAssetToDataUrl("og-preview.png");
 const avatarAsset = publicAssetToDataUrl("avatar.png");
 
-// 作者头像：优先 GitHub 账户头像（revalidate 缓存），抓取失败回退本地 avatar.png
+// OG 图在构建期静态生成；作者头像抓取使用一天 revalidate，失败回退本地 avatar.png
 async function resolveAuthorAvatar(avatarUrl: string) {
   try {
     const res = await fetch(avatarUrl, { next: { revalidate: 86400 } });
