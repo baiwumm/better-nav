@@ -11,7 +11,7 @@
 
 完整初始化 SQL 见 [`supabase/schema.sql`](../supabase/schema.sql)，演示数据见 [`supabase/seed.sql`](../supabase/seed.sql)。
 
-匿名角色只有公开列的 `SELECT` 权限（`email` / `user_id` 不下发），列清单见 [`src/lib/server/columns.ts`](../src/lib/server/columns.ts) 与 `schema.sql` 第 6 段；新增公开字段时两处要同步。
+匿名角色只有公开列的 `SELECT` 权限（`user_id` 不下发），列清单见 [`src/lib/server/columns.ts`](../src/lib/server/columns.ts) 与 `schema.sql` 第 6 段；新增公开字段时两处要同步。
 
 写权限模型是「已登录即可写」：两张表和 `logos` 桶的写策略都是 `to authenticated`，不做邮箱或角色判定。它成立的前提是 Supabase 关闭注册（Allow new users to sign up），账号只通过 Dashboard 的 Add user 添加。**不要打开注册**，否则任何人注册后都能改库。
 

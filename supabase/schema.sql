@@ -31,7 +31,6 @@ create table if not exists public.ds_categorys (
   "desc"     text,
   sort       smallint default 1,
   user_id    uuid default auth.uid(),
-  email      text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint ds_categorys_name_key unique (name)
@@ -52,7 +51,6 @@ create table if not exists public.ds_websites (
   "visitCount"   integer not null default 0,
   category_id    uuid,
   user_id        uuid default auth.uid(),
-  email          text,
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now(),
   constraint ds_websites_name_category_id_key unique (name, category_id),

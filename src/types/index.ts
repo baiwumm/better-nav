@@ -16,7 +16,6 @@ export type CategorySaveParams = Pick<Category, "name" | "sort"> & {
 export interface Columns {
   id: string; // 主键
   user_id?: string; // 登录用户 id（仅后台读写返回，公开接口不下发）
-  email?: string; // 邮箱（仅后台读写返回，公开接口不下发）
   sort: number; // 排序
   created_at: string; // 创建时间
   updated_at: string; // 更新时间
