@@ -39,9 +39,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: `${APP_URL}/`,
-      lastModified: homeTimestamps.length
-        ? new Date(Math.max(...homeTimestamps))
-        : new Date(),
+      // 读不到任何更新时间时省略 lastmod：恒为「当前时间」的 lastmod 会被 Google 直接忽略
+      ...(homeTimestamps.length > 0 && {
+        lastModified: new Date(Math.max(...homeTimestamps)),
+      }),
       changeFrequency: "daily",
       priority: 1,
     },
@@ -50,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
       return {
         url: `${APP_URL}${categoryPath(category.id)}`,
-        lastModified: time === null ? new Date() : new Date(time),
+        ...(time !== null && { lastModified: new Date(time) }),
         changeFrequency: "weekly" as const,
         priority: 0.8,
       };

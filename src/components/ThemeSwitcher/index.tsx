@@ -63,7 +63,7 @@ const ThemeSwitcher: FC = () => {
       <Button
         ref={ref}
         isIconOnly
-        aria-label="ThemeSwitcher"
+        aria-label="切换主题"
         size="sm"
         variant="ghost"
         onPress={handleToggle}
