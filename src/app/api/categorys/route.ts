@@ -7,6 +7,7 @@ import { PUBLIC_CATEGORY_SELECT } from "@/lib/server/columns";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { sortWebsites } from "@/lib/server/sort";
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
+import { containsPattern, parsePagination } from "@/lib/list-query";
 import { RESPONSE, responseMessage } from "@/lib/utils";
 
 // 可写入字段白名单：id / user_id / email / created_at / updated_at 由数据库生成，不接受客户端传入
@@ -21,21 +22,17 @@ export async function GET(request: NextRequest) {
     const supabase = await getSupabaseServerClient();
     // 解析 URL 查询参数
     const searchParams = request.nextUrl.searchParams;
-    const pageIndex = Number(searchParams.get("pageIndex") || "0");
-    const pageSize = Number(searchParams.get("pageSize") || "10");
+    const pagination = parsePagination(searchParams);
     const name = searchParams.get("name");
 
     // 判断参数
-    if (
-      Number.isNaN(pageIndex) ||
-      Number.isNaN(pageSize) ||
-      pageIndex < 0 ||
-      pageSize <= 0
-    ) {
+    if (!pagination) {
       return NextResponse.json(
         responseMessage(null, "参数错误", RESPONSE.ERROR),
       );
     }
+
+    const { pageIndex, pageSize } = pagination;
 
     // 计算分页
     const start = pageIndex * pageSize;
@@ -55,7 +52,7 @@ export async function GET(request: NextRequest) {
 
     // 判断查询参数
     if (name) {
-      sqlQuery = sqlQuery.like("name", `%${name}%`);
+      sqlQuery = sqlQuery.like("name", containsPattern(name));
     }
 
     // 请求列表

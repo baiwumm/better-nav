@@ -30,6 +30,7 @@ import AdminHeaderContent from "@/components/AdminHeaderContent";
 import DataTablePagination from "@/components/DataTablePagination";
 import { useSwrMutation, useSwrQuery } from "@/hooks/use-swr";
 import { useAdminTablePage } from "@/hooks/use-admin-table-page";
+import { MAX_PAGE_SIZE } from "@/lib/list-query";
 import { RESPONSE } from "@/lib/utils";
 
 /** 批量操作类型：仅用于成功后区分 toast 文案 */
@@ -70,10 +71,10 @@ const Websites: FC = () => {
     categoryName: "",
   });
 
-  // 请求分类列表（下拉选项）
+  // 请求分类列表（下拉选项）：条数取接口上限，超过上限的分类不会出现在下拉中
   const { data: categorysResult } = useSwrQuery<PaginatingResponse<Category>>([
     "/categorys",
-    { pageIndex: 0, pageSize: 999 },
+    { pageIndex: 0, pageSize: MAX_PAGE_SIZE },
   ]);
   const categorysList = useMemo(
     () => categorysResult?.list ?? [],

@@ -11,6 +11,7 @@ import {
 } from "@/lib/server/website-fields";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
+import { containsPattern, parsePagination } from "@/lib/list-query";
 import { RESPONSE, responseMessage } from "@/lib/utils";
 
 /**
@@ -22,22 +23,18 @@ export async function GET(request: NextRequest) {
     const supabase = await getSupabaseServerClient();
     // 解析 URL 查询参数
     const searchParams = request.nextUrl.searchParams;
-    const pageIndex = Number(searchParams.get("pageIndex") || "0");
-    const pageSize = Number(searchParams.get("pageSize") || "10");
+    const pagination = parsePagination(searchParams);
     const name = searchParams.get("name");
     const category_id = searchParams.get("category_id");
 
     // 判断参数
-    if (
-      Number.isNaN(pageIndex) ||
-      Number.isNaN(pageSize) ||
-      pageIndex < 0 ||
-      pageSize <= 0
-    ) {
+    if (!pagination) {
       return NextResponse.json(
         responseMessage(null, "参数错误", RESPONSE.ERROR),
       );
     }
+
+    const { pageIndex, pageSize } = pagination;
 
     // 计算分页
     const start = pageIndex * pageSize;
@@ -63,7 +60,7 @@ export async function GET(request: NextRequest) {
 
     // 判断查询参数
     if (name) {
-      sqlQuery = sqlQuery.like("name", `%${name}%`);
+      sqlQuery = sqlQuery.like("name", containsPattern(name));
     }
     if (category_id) {
       sqlQuery = sqlQuery.eq("category_id", category_id);
