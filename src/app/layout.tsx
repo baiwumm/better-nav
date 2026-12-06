@@ -6,6 +6,7 @@ import { Toast } from "@heroui/react";
 import { Analytics } from "@vercel/analytics/next";
 import { MotionConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
+import { headers } from "next/headers";
 
 import Provider from "./Provider";
 
@@ -29,6 +30,8 @@ const SUPABASE_ORIGIN = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(
   /\/$/,
   "",
 );
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
@@ -82,11 +85,13 @@ export const viewport: Viewport = {
   themeColor: "#f6f5f5",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html suppressHydrationWarning lang="zh-CN">
       <head>
@@ -96,14 +101,14 @@ export default function RootLayout({
         <meta content={pkg.version} name="version" />
         <meta content={APP_NAME} name="apple-mobile-web-app-title" />
         {/* Google 统计 */}
-        <GoogleUtilities />
+        <GoogleUtilities nonce={nonce} />
         {/* 微软统计 */}
-        <MicrosoftClarity />
+        <MicrosoftClarity nonce={nonce} />
         {/* Vercel 分析 */}
         <Analytics />
       </head>
       <body className="bg-background text-foreground flex min-h-screen flex-col">
-        <ThemeProvider attribute="class" enableSystem={false}>
+        <ThemeProvider attribute="class" enableSystem={false} nonce={nonce}>
           <MotionConfig reducedMotion="user">
             {/* Footer 是异步服务端组件，在服务端渲染后作为 slot 传入客户端 Provider，
                 避免 GitHub 请求落到浏览器（会触发 CORS 且暴露调用侧） */}

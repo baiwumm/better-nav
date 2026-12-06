@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 import { updateSession } from "@/lib/supabase/proxy";
 
@@ -51,7 +51,17 @@ function buildContentSecurityPolicy(nonce: string) {
 }
 
 export default async function proxy(request: NextRequest) {
-  let response = await updateSession(request);
+  const nonce = crypto.randomUUID();
+  const contentSecurityPolicy = buildContentSecurityPolicy(nonce);
+  const requestHeaders = new Headers(request.headers);
+
+  requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
+  requestHeaders.set("x-nonce", nonce);
+
+  const requestWithHeaders = new NextRequest(request, {
+    headers: requestHeaders,
+  });
+  let response = await updateSession(requestWithHeaders);
 
   // updateSession 对「未登录 + 非 API + 非 /login」一律 307 到 /login，
   // 未知路径因此拿不到 404；只保留受保护路由的跳转。
@@ -63,7 +73,7 @@ export default async function proxy(request: NextRequest) {
     new URL(location, request.url).pathname === "/login" &&
     !isProtectedPath(request.nextUrl.pathname)
   ) {
-    const next = NextResponse.next({ request });
+    const next = NextResponse.next({ request: requestWithHeaders });
 
     // 保留 getClaims() 写回的会话刷新 cookie
     response.cookies.getAll().forEach((cookie) => next.cookies.set(cookie));
@@ -76,12 +86,7 @@ export default async function proxy(request: NextRequest) {
 
   // 开发模式下 Next 需要 eval 与 HMR websocket，CSP 只在生产环境启用
   if (process.env.NODE_ENV === "production") {
-    const nonce = crypto.randomUUID();
-
-    response.headers.set(
-      "Content-Security-Policy",
-      buildContentSecurityPolicy(nonce),
-    );
+    response.headers.set("Content-Security-Policy", contentSecurityPolicy);
   }
 
   return response;

@@ -11,24 +11,24 @@ import Script from "next/script";
 /**
  * @description: 谷歌统计
  */
-export function GoogleUtilities() {
+export function GoogleUtilities({ nonce }: { nonce?: string }) {
   const gaId = process.env.NEXT_PUBLIC_GOOGLE_ID;
 
   if (process.env.NODE_ENV !== "production" || !gaId) return null;
 
-  return <GoogleAnalytics gaId={gaId} />;
+  return <GoogleAnalytics gaId={gaId} nonce={nonce} />;
 }
 
 /**
  * @description: 微软统计
  */
-export function MicrosoftClarity() {
+export function MicrosoftClarity({ nonce }: { nonce?: string }) {
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
 
   if (process.env.NODE_ENV !== "production" || !clarityId) return null;
 
   return (
-    <Script id="microsoft-clarity" strategy="afterInteractive">
+    <Script id="microsoft-clarity" nonce={nonce} strategy="afterInteractive">
       {`
         (function(c,l,a,r,i,t,y){
           c[a]=c[a]||function(){
