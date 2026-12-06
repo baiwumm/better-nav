@@ -47,7 +47,7 @@
     "react-dom": "19.3.1",
     "react-easy-crop": "^6.2.5",
     "swr": "^2.5.1",
-    "theme-switch-animation": "^0.7.0"
+    "theme-switch-animation": "^0.7.1"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.1",

@@ -227,8 +227,8 @@ importers:
         specifier: ^2.5.1
         version: 2.5.1(react@19.3.1)
       theme-switch-animation:
-        specifier: ^0.7.0
-        version: 0.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.7.1
+        version: 0.7.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@eslint/compat':
         specifier: ^2.1.1
@@ -3262,16 +3262,19 @@ packages:
     resolution: {integrity: sha512-d3v8XoKcB6f2Ez2phHYI8ywkzkSoApnmrgnEkd9JWSZAaWpUI9xWYJFpe1Qorw+iUCnPGAXSZzCQXxmsMib8IA==}
     engines: {node: '>=6'}
 
-  theme-switch-animation@0.7.0:
-    resolution: {integrity: sha512-F3tzIwo9tS0XBbB5lQo3dfCw5HVx/LIlWvlf8L5/vw2Xxu2IP1aMkzxGAmGXn4NwytzwUWWIIMv9MqBTrSNPAQ==}
-    engines: {node: '>=18', pnpm: '>=9'}
+  theme-switch-animation@0.7.1:
+    resolution: {integrity: sha512-3xZAp/cyMMcdECrmNpVPLGfBuTMI4XBpjtvnjUJwGqHbLioSWa0PuOpkIsJiFzuS0ZUuvIv5QBX+6IbcMg+1UQ==}
+    engines: {node: '>=18', pnpm: '>=11'}
     peerDependencies:
       '@nuxt/kit': '>=3'
+      '@nuxt/schema': '>=3'
       react: '>=18'
       react-dom: '>=18'
       vue: '>=3'
     peerDependenciesMeta:
       '@nuxt/kit':
+        optional: true
+      '@nuxt/schema':
         optional: true
       react:
         optional: true
@@ -6553,7 +6556,7 @@ snapshots:
 
   tapable@2.3.5: {}
 
-  theme-switch-animation@0.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  theme-switch-animation@0.7.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
