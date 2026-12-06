@@ -41,8 +41,8 @@ function normalizeIds(ids: unknown): string[] | null {
 /**
  * @description: 网站批量操作（批量移动分类 / 批量删除）
  * 移动分类：单条 UPDATE ... IN 原子落库，分类不存在由外键约束兜底
- * 删除：与单删顺序一致，先清理各站点 Logo 文件 → 再单条 DELETE ... IN 原子落库；
- * 任一 Logo 列举/删除失败即整体中止，DB 零影响
+ * 删除：先单条 DELETE ... IN 原子落库，再按行内 logo 路径尽力清理存储；
+ * 存储清理失败不影响删除结果。
  * @param {Request} request
  */
 export async function POST(request: NextRequest) {
@@ -95,58 +95,25 @@ export async function POST(request: NextRequest) {
 
     if (body.action === "delete") {
       const bucket = process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET!;
-      const uid = user.id;
 
-      /* --------------------------------------------------
-       * 1. 并行列出各站点目录下的 Logo 文件（任一失败即中止，DB 零影响）
-       * -------------------------------------------------- */
-      const listResults = await Promise.all(
-        ids.map(async (siteId) => {
-          const folderPath = `${uid}/${siteId}`;
-          const { data: files, error: listError } = await supabase.storage
-            .from(bucket)
-            .list(folderPath, { limit: 100 });
-
-          return { folderPath, files, listError };
-        }),
-      );
-
-      const paths: string[] = [];
-
-      for (const { folderPath, files, listError } of listResults) {
-        if (listError) {
-          return internalError("读取 Logo 失败，请稍后重试");
-        }
-
-        for (const file of files ?? []) {
-          paths.push(`${folderPath}/${file.name}`);
-        }
-      }
-
-      /* --------------------------------------------------
-       * 2. 一次性删除所有 Logo 文件（如果存在）
-       * -------------------------------------------------- */
-      if (paths.length > 0) {
-        const { error: removeError } = await supabase.storage
-          .from(bucket)
-          .remove(paths);
-
-        if (removeError) {
-          return internalError("删除 Logo 失败，请稍后重试");
-        }
-      }
-
-      /* --------------------------------------------------
-       * 3. 单条 DELETE ... IN 原子删除网站记录
-       * -------------------------------------------------- */
+      // 1. 先原子删除数据库记录，并取回 Logo 路径
       const { data, error } = await supabase
         .from("ds_websites")
         .delete()
         .in("id", ids)
-        .select("id");
+        .select("id, logo");
 
       if (error) {
         return internalError("批量删除网站失败，请稍后重试");
+      }
+
+      // 2. 按行内路径尽力清理 Logo；失败不影响主流程
+      const paths = (data ?? [])
+        .map((row) => row.logo)
+        .filter((logo): logo is string => Boolean(logo));
+
+      if (paths.length > 0) {
+        await supabase.storage.from(bucket).remove(paths);
       }
 
       const result: WebsiteBatchResult = { count: data?.length ?? 0 };

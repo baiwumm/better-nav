@@ -19,6 +19,7 @@ import { responseMessage } from "@/lib/utils";
 
 /**
  * @description: 删除网站
+ * 先删除数据库记录，再按行内 logo 路径尽力清理存储；清理失败不影响删除结果。
  * @param {Request} request
  */
 export async function DELETE(
@@ -36,50 +37,23 @@ export async function DELETE(
       return unauthorized();
     }
 
-    const uid = user.id;
     const bucket = process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET!;
-    const folderPath = `${uid}/${siteId}`;
 
-    /* --------------------------------------------------
-     * 1. 列出该站点下所有 logo 文件
-     * -------------------------------------------------- */
-    const { data: files, error: listError } = await supabase.storage
-      .from(bucket)
-      .list(folderPath, {
-        limit: 100,
-      });
-
-    if (listError) {
-      return internalError("读取 Logo 失败，请稍后重试");
-    }
-
-    /* --------------------------------------------------
-     * 2. 删除所有文件（如果存在）
-     * -------------------------------------------------- */
-    if (files && files.length > 0) {
-      const paths = files.map((file) => `${folderPath}/${file.name}`);
-
-      const { error: removeError } = await supabase.storage
-        .from(bucket)
-        .remove(paths);
-
-      if (removeError) {
-        return internalError("删除 Logo 失败，请稍后重试");
-      }
-    }
-
-    /* --------------------------------------------------
-     * 3. 删除数据库中的网站记录
-     * -------------------------------------------------- */
+    // 1. 先删除数据库记录，并取回 Logo 路径用于后续清理
     const { data, error } = await supabase
       .from("ds_websites")
       .delete()
       .eq("id", siteId)
-      .select()
+      .select("id, logo")
       .single();
 
     if (error) {
       return internalError("删除网站失败，请稍后重试");
+    }
+
+    // 2. 按行内路径尽力清理 Logo；失败不影响主流程
+    if (data?.logo) {
+      await supabase.storage.from(bucket).remove([data.logo]);
     }
 
     revalidatePublicPages();
