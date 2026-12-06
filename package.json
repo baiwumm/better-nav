@@ -5,6 +5,9 @@
   "private": true,
   "license": "MIT",
   "packageManager": "pnpm@12.6.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "author": {
     "name": "baiwumm",
     "email": "me@baiwumm.com",

@@ -40,6 +40,11 @@ pnpm test          # 仅跑单元测试
 - `tests/utils.test.ts` — `formatBytes`（含越界收敛）、`get`、`responseMessage`、`formatDate`
 - `tests/user-profile.test.ts` — 头像候选链（GitHub 身份 > 登录资料 > 本地兜底）与展示名回退链
 - `tests/auth-redirect.test.ts` — OAuth 失败码归一化（`error_code=signup_disabled` 优先）与提示文案
+- `tests/website-fields.test.ts` — 站点可写字段白名单、类型校验与 https 链接校验（`src/lib/server/website-fields.ts`）
+- `tests/list-query.test.ts` — 列表接口分页解析（条数封顶）与 `LIKE` 通配符转义（`src/lib/list-query.ts`）
+- `tests/icp-links.test.ts` — 页脚备案链接按环境变量生成，未配置不渲染（`src/lib/icp-links.ts`）
+
+接口路由本身无法在 `node --test` 下运行，入参校验逻辑一律抽成 `src/lib` 下的纯函数再测，不要写在 route 文件里。
 
 新增测试放 `tests/*.test.ts`，`pnpm test` 自动发现，`pnpm lint` 会一并执行。
 

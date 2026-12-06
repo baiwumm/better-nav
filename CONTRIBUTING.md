@@ -4,7 +4,7 @@
 
 ## 环境要求
 
-- Node.js 24（`pnpm test` 依赖 `node --test` 直接执行 `.ts`；Next.js 16 最低要求 20.9）
+- Node.js >= 22.18（`package.json` 的 `engines` 字段有声明）：`pnpm test` 依赖 `node --test` 直接执行 `.ts`，需要 Node 原生类型剥离；CI 使用 Node 24
 - pnpm（版本由 `package.json` 的 `packageManager` 字段锁定）
 
 ## 本地启动
