@@ -171,4 +171,4 @@ Authentication → Users → **Add user**（邮箱 + 密码）。登录页没有
 
 - 表结构、RLS 模型与改动约束：[docs/database.md](./database.md)
 - 环境变量与站点常量：[docs/tech-stack.md](./tech-stack.md)
-- 已废弃的邮箱白名单方案（历史记录）：[supabase/auth-migration-guide.md](../supabase/auth-migration-guide.md)
+- 已废弃的邮箱白名单方案（历史记录）：[auth-migration-guide.md](./archive/auth-migration-guide.md)

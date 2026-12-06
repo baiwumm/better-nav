@@ -28,4 +28,4 @@
 ## 相关文档
 
 - Supabase 控制台配置步骤与常见问题见 [supabase-deployment.md](./supabase-deployment.md)
-- 已废弃的邮箱白名单鉴权方案（历史记录）见 [`supabase/auth-migration-guide.md`](../supabase/auth-migration-guide.md)
+- 已废弃的邮箱白名单鉴权方案（历史记录）见 [`auth-migration-guide.md`](./archive/auth-migration-guide.md)
