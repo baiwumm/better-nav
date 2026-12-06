@@ -76,8 +76,12 @@
   --field-radius: 0.75rem;
 
   /* Font Family */
-  /* Make sure to load Inter font in your app */
-  --font-sans: 'Maple Mono CN', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --font-sans: system-ui, Avenir, Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Maple Mono CN", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  h1, h2, h3 {
+    font-family: var(--font-mono);
+  }
 
   view-transition-name: root;
 }
