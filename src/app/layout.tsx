@@ -43,7 +43,6 @@ export const metadata: Metadata = {
   creator: AUTHOR_HANDLE,
   publisher: AUTHOR_HANDLE,
   icons: {
-    icon: "/favicon.ico",
     apple: "/apple-icon.png",
   },
   openGraph: {
