@@ -8,6 +8,22 @@
 export type LoginErrorCode =
   "signup_disabled" | "access_denied" | "server_error";
 
+/** 只允许站内相对路径，避免开放重定向与登录回跳循环。 */
+export function getSafeRedirectPath(
+  value: string | null | undefined,
+  fallback = "/admin",
+) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+    return fallback;
+  }
+
+  if (value.startsWith("/login") || value.startsWith("/auth/")) {
+    return fallback;
+  }
+
+  return value;
+}
+
 const GENERIC_LOGIN_ERROR = "登录失败，请稍后再试。";
 
 // 用 Map 而不是对象：?error= 来自 URL，对象查表会命中 toString 这类原型属性

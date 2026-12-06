@@ -38,7 +38,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 import { useSupabaseClient } from "@/hooks/use-supabase-client";
-import { getLoginErrorMessage } from "@/lib/auth-redirect";
+import { getLoginErrorMessage, getSafeRedirectPath } from "@/lib/auth-redirect";
 import { GithubIcon, GoogleIcon } from "@/lib/icons";
 import { APP_NAME, APP_TITLE } from "@/lib/site";
 
@@ -111,6 +111,11 @@ export default function Login() {
       loading: "登录中...",
       success: () => {
         setPending(null);
+        const next = getSafeRedirectPath(
+          new URLSearchParams(window.location.search).get("next"),
+        );
+
+        router.replace(next);
         router.refresh();
 
         return "登录成功，欢迎回来！";
@@ -152,7 +157,11 @@ export default function Login() {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+            getSafeRedirectPath(
+              new URLSearchParams(window.location.search).get("next"),
+            ),
+          )}`,
           skipBrowserRedirect: true,
         },
       });
@@ -239,16 +248,12 @@ export default function Login() {
             </TextField>
             <TextField
               isRequired
-              maxLength={12}
               minLength={6}
               name="password"
               type="password"
               validate={(value) => {
-                if (value.length < 6 || value.length > 12) {
-                  return "请输入长度为6-12的字符串.";
-                }
-                if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/.test(value)) {
-                  return "密码必须包含大小写字母和数字";
+                if (value.length < 6) {
+                  return "密码至少需要 6 位。";
                 }
 
                 return null;
@@ -280,7 +285,7 @@ export default function Login() {
                   </Button>
                 </InputGroup.Suffix>
               </InputGroup>
-              <Description>密码必须包含大小写字母和数字.</Description>
+              <Description>密码至少 6 位，建议使用密码管理器。</Description>
               <FieldError />
             </TextField>
             <Button

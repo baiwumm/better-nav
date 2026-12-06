@@ -4,19 +4,27 @@ import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 
-import { normalizeLoginError } from "@/lib/auth-redirect";
+import { getSafeRedirectPath, normalizeLoginError } from "@/lib/auth-redirect";
 
 /** 跳回登录页并带上失败码，由登录页映射成提示文案 */
-function loginRedirect(origin: string, errorCode: LoginErrorCode) {
+function loginRedirect(
+  origin: string,
+  errorCode: LoginErrorCode,
+  next?: string | null,
+) {
   const url = new URL("/login", origin);
 
   url.searchParams.set("error", errorCode);
+
+  const safeNext = getSafeRedirectPath(next, "");
+
+  if (safeNext) url.searchParams.set("next", safeNext);
 
   return NextResponse.redirect(url);
 }
 
 /**
- * @description: OAuth 回调：用 code 换 session，成功回首页，失败带失败码回登录页
+ * @description: OAuth 回调：用 code 换 session，成功回安全站内路径，失败带失败码回登录页
  * @param {NextRequest} request
  */
 export async function GET(request: NextRequest) {
@@ -28,17 +36,20 @@ export async function GET(request: NextRequest) {
     return loginRedirect(
       origin,
       normalizeLoginError(providerError, searchParams.get("error_code")),
+      searchParams.get("next"),
     );
   }
 
   const code = searchParams.get("code");
 
   if (!code) {
-    return loginRedirect(origin, "server_error");
+    return loginRedirect(origin, "server_error", searchParams.get("next"));
   }
 
   // 会话 cookie 直接写到这个重定向响应上，交换失败时整个响应丢弃
-  const response = NextResponse.redirect(new URL("/", origin));
+  const response = NextResponse.redirect(
+    new URL(getSafeRedirectPath(searchParams.get("next")), origin),
+  );
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -59,7 +70,7 @@ export async function GET(request: NextRequest) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
-    return loginRedirect(origin, "server_error");
+    return loginRedirect(origin, "server_error", searchParams.get("next"));
   }
 
   return response;

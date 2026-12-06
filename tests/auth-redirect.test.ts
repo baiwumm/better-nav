@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   getLoginErrorMessage,
+  getSafeRedirectPath,
   normalizeLoginError,
 } from "../src/lib/auth-redirect.ts";
 
@@ -37,4 +38,16 @@ test("未知失败码与原型属性名都回退到通用文案", () => {
   assert.equal(getLoginErrorMessage("whatever"), generic);
   assert.equal(getLoginErrorMessage("toString"), generic);
   assert.equal(getLoginErrorMessage("__proto__"), generic);
+});
+
+test("安全回跳只允许站内路径", () => {
+  assert.equal(
+    getSafeRedirectPath("/admin?tab=websites"),
+    "/admin?tab=websites",
+  );
+  assert.equal(getSafeRedirectPath(null), "/admin");
+  assert.equal(getSafeRedirectPath("https://example.com"), "/admin");
+  assert.equal(getSafeRedirectPath("//example.com"), "/admin");
+  assert.equal(getSafeRedirectPath("/login"), "/admin");
+  assert.equal(getSafeRedirectPath("/auth/callback"), "/admin");
 });

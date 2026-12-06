@@ -41,7 +41,7 @@ Authentication → Sign In / Providers → **Email** → 取消勾选 *Allow new
 
 Authentication → Users → **Add user**（邮箱 + 密码）。登录页没有注册入口。
 
-- 密码建议 6–12 位且同时含大小写字母和数字 —— 登录页表单就是这个校验规则，不符合会提交不了
+- 密码至少 6 位，建议使用密码管理器；登录页不再限制最大长度或强制大小写字母与数字组合
 - 想让它能用 GitHub / Google 登录：先用同一邮箱在这里建号，第三方账号首次登录会自动关联；没建号就 OAuth 登录会拿到 `signup_disabled`，登录页提示「本站注册已关闭」
 
 ## 3. 交给 Agent
@@ -159,7 +159,7 @@ Authentication → Users → **Add user**（邮箱 + 密码）。登录页没有
 | 能进后台但保存报 401 | `schema.sql` 第 4 段 RLS 策略没执行完，数据库层把写操作挡了 |
 | OAuth 登录后回到首页、没有提示 | Redirect URLs 少了 `/auth/callback`，Supabase 回退到 Site URL |
 | OAuth 登录提示「本站注册已关闭」 | 这个第三方账号的邮箱没有先在 Dashboard 的 Users 里建号 |
-| 登录按钮提交不了、密码标红 | 登录页表单要求 6–12 位且含大小写字母和数字 |
+| 登录按钮提交不了、密码标红 | 登录页表单要求密码至少 6 位 |
 | 上传 Logo 报 `new row violates row-level security policy`（storage.objects） | 第 5 段桶策略没执行完，或 `NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET` 与桶名 `logos` 不一致 |
 | 点卡片访问计数不涨 | `increment_visit_count` 不是 `security definer`，被 RLS 挡了。单独重跑 `schema.sql` 第 3 段（已内置 `drop`，可覆盖旧版随机计数 / 双参重载） |
 | 生产环境 OG 图 / sitemap 指向旧域名 | `NEXT_PUBLIC_APP_URL` 没改，或改完没重新部署 |

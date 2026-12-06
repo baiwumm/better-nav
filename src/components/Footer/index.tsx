@@ -5,7 +5,7 @@
  * @LastEditTime: 2026-08-05 15:25:26
  * @Description: 底部版权
  */
-import { Chip, cn, Description, Link, Separator } from "@heroui/react";
+import { Description, Link } from "@heroui/react";
 import Image from "next/image";
 
 import { ShimmeringText } from "@/components/ShimmeringText";
@@ -58,23 +58,6 @@ async function Footer() {
             text={APP_NAME}
           />
         </div>
-        <Separator className="h-4 self-center" orientation="vertical" />
-        <Chip
-          className="px-2 py-0.5 text-[10px]"
-          color="success"
-          size="sm"
-          variant="soft"
-        >
-          <div
-            className={cn(
-              "relative flex size-2 shrink-0 rounded-full bg-success",
-              "before:absolute before:inset-0 before:animate-ping before:rounded-full before:bg-inherit",
-              "after:absolute after:inset-0.5 after:rounded-full after:bg-inherit",
-            )}
-            data-slot="status-indicator"
-          />
-          <Chip.Label>服务状态正常</Chip.Label>
-        </Chip>
       </div>
       <Description className="justify-self-center text-center whitespace-nowrap">
         &copy; {CURRENT_YEAR}{" "}

@@ -99,7 +99,7 @@ NEXT_PUBLIC_CLARITY_ID=
 1. 建 Supabase 项目，把 Project URL 与 publishable key 填进 `.env.local`
 2. SQL Editor 整段执行 [`supabase/schema.sql`](./supabase/schema.sql)；想先看效果再跑 [`supabase/seed.sql`](./supabase/seed.sql)
 3. Authentication：关闭 *Allow new users to sign up*；Redirect URLs 加 `https://<你的域名>/auth/callback` 与 `http://localhost:3000/auth/callback`（已配 `/**` 通配则无需重复加）
-4. Authentication → Users → **Add user** 建账号（密码 6–12 位，含大小写字母和数字）
+4. Authentication → Users → **Add user** 建账号（密码至少 6 位，建议使用密码管理器）
 
 > ⚠️ 写权限是「已登录即可写」，**必须关闭公开注册**，否则谁注册都能改库。
 > ⚠️ `schema.sql` 面向全新项目：第 4 段会 DROP 并重建两张表的全部 RLS 策略，已有线上库不要整段跑。

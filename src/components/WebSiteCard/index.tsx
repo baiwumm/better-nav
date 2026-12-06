@@ -7,7 +7,7 @@
  */
 "use client";
 import type { Website } from "@/types";
-import type { FC } from "react";
+import type { FC, MouseEvent } from "react";
 
 import {
   BookmarkFill,
@@ -42,7 +42,17 @@ const WebsiteCard: FC<WebsiteCardProps> = memo(({ data, priority = false }) => {
     commonlyUsed,
   } = data || {};
 
-  const handleClick = () => {
+  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
     const body = JSON.stringify({ id });
     const sent = navigator.sendBeacon(
       "/api/visit",
