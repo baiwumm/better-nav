@@ -25,10 +25,10 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 permissions:
-  contents: write # 创建 GitHub Release
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -39,15 +39,17 @@ jobs:
     name: Verify & Create Release
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write # 仅发布 job 需要创建 GitHub Release
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # 下面要判 tag 是否落在 main 上，需要 origin/main 可达
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v6 # 版本取自 package.json 的 packageManager 字段
+      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6（版本取自 package.json）
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: pnpm
