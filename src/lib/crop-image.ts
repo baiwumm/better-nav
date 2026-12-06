@@ -1,3 +1,5 @@
+export const MAX_LOGO_EDGE = 256;
+
 export async function getCroppedImg(
   imageSrc: string,
   pixelCrop: {
@@ -6,7 +8,7 @@ export async function getCroppedImg(
     width: number;
     height: number;
   },
-  fileName = "logo.png",
+  fileName = "logo.webp",
 ): Promise<File> {
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
@@ -25,8 +27,13 @@ export async function getCroppedImg(
     throw new Error("Canvas not supported");
   }
 
-  canvas.width = pixelCrop.width;
-  canvas.height = pixelCrop.height;
+  const scale = Math.min(
+    1,
+    MAX_LOGO_EDGE / Math.max(pixelCrop.width, pixelCrop.height),
+  );
+
+  canvas.width = Math.max(1, Math.round(pixelCrop.width * scale));
+  canvas.height = Math.max(1, Math.round(pixelCrop.height * scale));
 
   ctx.drawImage(
     image,
@@ -36,21 +43,25 @@ export async function getCroppedImg(
     pixelCrop.height,
     0,
     0,
-    pixelCrop.width,
-    pixelCrop.height,
+    canvas.width,
+    canvas.height,
   );
 
   return new Promise((resolve) => {
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        throw new Error("Canvas is empty");
-      }
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          throw new Error("Canvas is empty");
+        }
 
-      resolve(
-        new File([blob], fileName, {
-          type: "image/png",
-        }),
-      );
-    }, "image/png");
+        resolve(
+          new File([blob], fileName, {
+            type: "image/webp",
+          }),
+        );
+      },
+      "image/webp",
+      0.85,
+    );
   });
 }
