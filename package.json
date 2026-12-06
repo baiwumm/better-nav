@@ -38,7 +38,7 @@
     "@tanstack/react-table": "^9.3.1",
     "@vercel/analytics": "^2.0.1",
     "lunar-typescript": "^1.8.7",
-    "motion": "^14.14.0",
+    "motion": "^15.0.1",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.3.1",
