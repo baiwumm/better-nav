@@ -8,9 +8,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { useEffect, useState } from "react";
 
-// 模块级缓存：整个应用复用同一个客户端。
-let cachedClient: SupabaseClient | undefined;
-
 export function useSupabaseClient(): SupabaseClient | null {
   const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
 
@@ -19,9 +16,7 @@ export function useSupabaseClient(): SupabaseClient | null {
 
     import("@/lib/supabase/client")
       .then(({ getSupabaseBrowserClient }) => {
-        cachedClient ??= getSupabaseBrowserClient();
-
-        if (mounted) setSupabase(cachedClient);
+        if (mounted) setSupabase(getSupabaseBrowserClient());
       })
       .catch(() => {
         if (mounted) setSupabase(null);

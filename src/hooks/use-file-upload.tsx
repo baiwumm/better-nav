@@ -229,16 +229,6 @@ export function useFileUpload(
           }
         }
 
-        // Check file size
-        if (file.size > maxSize) {
-          errors.push(
-            multiple
-              ? `有些文件的大小超过了 ${formatBytes(maxSize)} 的限制.`
-              : `文件大小超过了最大限制: ${formatBytes(maxSize)}.`,
-          );
-          continue;
-        }
-
         const error = validateFile(file);
 
         if (error) {
