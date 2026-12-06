@@ -38,19 +38,27 @@ export function get<TDefault = unknown>(
   defaultValue?: TDefault,
 ): TDefault {
   const segments = path.split(/[.[\]]/g);
-  let current: any = value;
+  let current: unknown = value;
 
   for (const key of segments) {
-    if (current === null) return defaultValue as TDefault;
-    if (current === undefined) return defaultValue as TDefault;
+    if (current === null || current === undefined) {
+      return defaultValue as TDefault;
+    }
+
     const dequoted = key.replace(/['"]/g, "");
 
     if (dequoted.trim() === "") continue;
-    current = current[dequoted];
+
+    if (typeof current !== "object" && typeof current !== "function") {
+      return defaultValue as TDefault;
+    }
+
+    current = (current as Record<string, unknown>)[dequoted];
   }
+
   if (current === undefined) return defaultValue as TDefault;
 
-  return current;
+  return current as TDefault;
 }
 
 /**

@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { formatBytes, formatDate, get, responseMessage } from "../src/lib/utils.ts";
+import {
+  formatBytes,
+  formatDate,
+  get,
+  responseMessage,
+} from "../src/lib/utils.ts";
 import { RESPONSE } from "../src/lib/utils.ts";
 
 test("formatBytes 常规单位换算", () => {
@@ -38,6 +43,11 @@ test("get 命中空值时返回默认值", () => {
   assert.equal(get({ a: null }, "a.b", "fallback"), "fallback");
   assert.equal(get(undefined, "a", 42), 42);
   assert.equal(get({}, "missing", "default"), "default");
+});
+
+test("get 遇到原始值路径时返回默认值", () => {
+  assert.equal(get({ a: 1 }, "a.b", "fallback"), "fallback");
+  assert.equal(get("text", "length", "fallback"), "fallback");
 });
 
 test("responseMessage 默认值与显式入参", () => {
