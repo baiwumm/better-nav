@@ -1,3 +1,5 @@
+/* eslint @next/next/no-img-element: "off" */
+// OG metadata 路由必须使用原生 img；Next 规则在 Windows 下会因路径分隔符误报。
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 
@@ -112,7 +114,6 @@ export default async function OpenGraphImage() {
               padding: "12px 18px",
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               alt={APP_NAME}
               height={28}
@@ -207,7 +208,6 @@ export default async function OpenGraphImage() {
                 overflow: "hidden",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 alt={author.name}
                 height={48}
@@ -349,7 +349,6 @@ export default async function OpenGraphImage() {
                 background: "#FFFFFF",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 alt={`${APP_NAME} preview`}
                 height={430}
