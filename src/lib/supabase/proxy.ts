@@ -5,8 +5,8 @@ import { NextResponse } from "next/server";
 
 import { RESPONSE, responseMessage } from "@/lib/utils";
 
-// 公开可写的 API：错误上报发生在匿名访客的崩溃现场，不能要求登录
-const PUBLIC_WRITE_API_ROUTES = ["/api/client-errors"];
+// 公开可写的 API：客户端错误上报与首页访问计数发生在匿名访客侧，不能要求登录
+const PUBLIC_WRITE_API_ROUTES = ["/api/client-errors", "/api/visit"];
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -27,7 +27,7 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
-  // 公开写接口直接放行（不写任何数据，仅接收客户端错误日志）
+  // 公开写接口直接放行（错误日志与访问计数均不要求登录）
   if (PUBLIC_WRITE_API_ROUTES.includes(path)) {
     return supabaseResponse;
   }

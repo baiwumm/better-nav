@@ -82,6 +82,9 @@ export default function Login() {
   // 表单提交
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!supabase) return;
+
     const form = e.currentTarget;
     const formData = new FormData(form);
     const data: Partial<EmailForm> = {};
@@ -122,7 +125,7 @@ export default function Login() {
 
   // 谷歌或者 Github 登录
   const handleOAuthLogin = async (provider: "google" | "github") => {
-    if (pending) {
+    if (pending || !supabase) {
       return;
     }
 
@@ -282,7 +285,7 @@ export default function Login() {
             </TextField>
             <Button
               className="w-full"
-              isDisabled={pending !== null}
+              isDisabled={pending !== null || !supabase}
               isPending={pending === "email"}
               type="submit"
             >
@@ -306,7 +309,7 @@ export default function Login() {
               <Button
                 key={value}
                 className="w-full"
-                isDisabled={pending !== null}
+                isDisabled={pending !== null || !supabase}
                 isPending={pending === value}
                 variant="outline"
                 onPress={() => handleOAuthLogin(value)}

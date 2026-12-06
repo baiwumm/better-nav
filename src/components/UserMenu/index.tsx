@@ -56,6 +56,8 @@ const UserMenu: FC<UserMenuProps> = ({ user }) => {
 
   // 退出登录
   const handleLogout = async () => {
+    if (!supabase) return;
+
     setLogoutLoading(true);
     try {
       // 登出

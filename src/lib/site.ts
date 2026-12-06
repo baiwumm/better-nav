@@ -14,6 +14,10 @@ export const APP_URL =
 
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Better Nav";
 
+/** 客户端导航需要的作者与仓库地址，避免把 package.json 打进浏览器包。 */
+export const AUTHOR_URL = "https://baiwumm.com";
+export const REPOSITORY_URL = "https://github.com/baiwumm/better-nav";
+
 export const APP_TITLE =
   process.env.NEXT_PUBLIC_APP_TITLE || "一个把常用网址收拾得干干净净的小站";
 

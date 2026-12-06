@@ -18,6 +18,8 @@ export function useSupabaseUser() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!supabase) return;
+
     let mounted = true;
 
     const initUser = async () => {

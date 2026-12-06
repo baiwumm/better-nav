@@ -18,8 +18,7 @@ import { ShimmeringText } from "@/components/ShimmeringText";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
 import TimeAndLunar from "@/components/TimeAndLunar";
 import UserAvatar from "@/components/UserAvatar";
-import { APP_NAME } from "@/lib/site";
-import pkg from "#/package.json";
+import { APP_NAME, AUTHOR_URL, REPOSITORY_URL } from "@/lib/site";
 
 interface Social {
   name: string;
@@ -30,7 +29,7 @@ interface Social {
 const socials: Social[] = [
   {
     name: "GitHub",
-    url: pkg.git.url,
+    url: REPOSITORY_URL,
     icon: <LogoGithub />,
   },
 ];
@@ -95,7 +94,7 @@ const Header: FC = () => {
           <Tooltip.Trigger>
             <Link
               aria-label="主页"
-              href={pkg.author.url}
+              href={AUTHOR_URL}
               rel="noopener noreferrer"
               target="_blank"
             >
