@@ -10,6 +10,32 @@ import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { buildMutationFetcher, fetcher } from "@/lib/swr";
+import { createSwrProgressTracker } from "@/lib/swr-progress";
+
+let startProgress: (() => void) | undefined;
+let stopProgress: (() => void) | undefined;
+
+const swrProgress = createSwrProgressTracker(
+  () => startProgress?.(),
+  () => stopProgress?.(),
+);
+
+function useSwrProgress(active: boolean) {
+  const { start, stop } = useProgress();
+
+  useEffect(() => {
+    startProgress = start;
+    stopProgress = stop;
+  }, [start, stop]);
+
+  useEffect(() => {
+    if (!active) return;
+
+    swrProgress.start();
+
+    return () => swrProgress.stop();
+  }, [active]);
+}
 
 /**
  * 写操作 hook：平替原 useRequest(manual) 的 run，trigger({ id, data }) 等价原 run(id, data)
@@ -26,7 +52,6 @@ export function useSwrMutation<T = unknown>(
     MutationArg
   >,
 ) {
-  const { start, stop } = useProgress();
   const result = useSWRMutation<IResponse<T>, unknown, string, MutationArg>(
     key,
     buildMutationFetcher<T>(method),
@@ -34,10 +59,7 @@ export function useSwrMutation<T = unknown>(
   );
   const { isMutating } = result;
 
-  useEffect(() => {
-    if (isMutating) start();
-    else stop();
-  }, [isMutating, start, stop]);
+  useSwrProgress(isMutating);
 
   return {
     ...result,
@@ -54,14 +76,10 @@ export function useSwrQuery<T = unknown>(
   key: Key,
   options?: SWRConfiguration<T>,
 ) {
-  const { start, stop } = useProgress();
   const result = useSWR<T>(key, fetcher, options);
   const { isValidating } = result;
 
-  useEffect(() => {
-    if (isValidating) start();
-    else stop();
-  }, [isValidating, start, stop]);
+  useSwrProgress(isValidating);
 
   return {
     ...result,

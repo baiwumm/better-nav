@@ -43,6 +43,7 @@ pnpm test          # 仅跑单元测试
 - `tests/website-fields.test.ts` — 站点可写字段白名单、类型校验与 https 链接校验（`src/lib/server/website-fields.ts`）
 - `tests/list-query.test.ts` — 列表接口分页解析（条数封顶）、服务端排序白名单与 `LIKE` 通配符转义（`src/lib/list-query.ts`）
 - `tests/icp-links.test.ts` — 页脚备案链接按环境变量生成，未配置不渲染（`src/lib/icp-links.ts`）
+- `tests/swr-progress.test.ts` — 并行 SWR 请求的进度条引用计数（`src/lib/swr-progress.ts`）
 
 接口路由本身无法在 `node --test` 下运行，入参校验逻辑一律抽成 `src/lib` 下的纯函数再测，不要写在 route 文件里。
 
