@@ -4,7 +4,7 @@
 - 基线：`main` @ `769bca3`
 - 执行约定：按顺序逐项执行；每项完成后运行 `pnpm lint`（eslint + tsc --noEmit + 单测）及该项的专项验证，全部通过才提交；全程不推送，推送等待人工指令。
 - 状态取值：`[ ] 待执行`、`[x] 已完成（提交号）`、`[~] 已完成（未提交）`、`[!] 未完成（原因）`、`[D] 需决策`
-- 当前进度：R1–R12 与 D1–D14、D18–D19 已完成并提交；D15–D17 保留评估或人工验证；3 个数据库迁移已生成但未执行。全程未推送。
+- 当前进度：R1–R12 与 D1–D14、D18–D19 已完成并提交；D15–D17 保留评估或人工验证；3 个数据库迁移已在生产执行并自检通过。全程未推送。
 
 ## 第一部分：可直接执行（不阻塞当前流程、收益明确）
 
@@ -33,13 +33,13 @@
 | D4  | [x] 已完成（`d55fd6f`）             | 正文系统字体，Maple 用于标题                              | 首屏不再必须加载 1.77MB 中文字体                                          | 中     | M3         |
 | D5  | [x] 已完成（`81033e6`）             | 点击计数改 `/api/visit` + `sendBeacon`，Supabase 动态加载 | 首页卡片不再直接依赖 supabase-js；proxy 仅追加公开计数路由                | 中     | M4         |
 | D6  | [x] 已完成（`f8c4ef2`）             | 删除先删库，再按行内 `logo` 清理                          | 存储清理失败不影响删除结果                                                | 中     | M5         |
-| D7  | [x] 已完成（`3d92208`）             | 分类列表改读 `security_invoker` 计数视图                  | 不再嵌套返回全部站点；迁移待人工执行                                      | 中     | M6         |
+| D7  | [x] 已完成（`3d92208`）             | 分类列表改读 `security_invoker` 计数视图                  | 不再嵌套返回全部站点；生产迁移已执行，8 分类 / 72 站点计数正常            | 中     | M6         |
 | D8  | [x] 已完成（`8ee8b2d`）             | 后台表头接入服务端排序                                    | 白名单字段排序，非法参数 400，排序回第一页                                | 中     | M7         |
-| D9  | [x] 已完成（`f2d1a51`）             | 网站名称改为 `(name, category_id)` 唯一                   | 允许跨分类同名；迁移待人工执行                                            | 中高   | M9         |
+| D9  | [x] 已完成（`f2d1a51`）             | 网站名称改为 `(name, category_id)` 唯一                   | 允许跨分类同名；生产迁移已执行，旧全局唯一约束已移除                      | 中高   | M9         |
 | D10 | [x] 已完成（`feafa16`）             | API 统一 400/401/409/500，隐藏原始异常                    | 请求层 401 统一回登录，业务错误码兼容 SWR                                 | 中     | M10        |
 | D11 | [x] 已完成（`9564e43`）             | CSP 脚本策略改 nonce + `strict-dynamic`                   | 移除 `unsafe-inline`；统计脚本需人工回归                                  | 中     | M13        |
 | D12 | [x] 已完成（`7dc2d62`）             | proxy 清理 `?code=` 遗留分支                              | OAuth code 交换只保留在 `/auth/callback`                                  | 中     | L1         |
-| D13 | [x] 已完成（`e35a096`）             | 删除未使用的 `email` 列                                   | 类型、schema、文档同步；迁移待人工执行                                    | 低     | L2         |
+| D13 | [x] 已完成（`e35a096`）             | 删除未使用的 `email` 列                                   | 类型、schema、文档同步；生产迁移已执行，两表 email 列均已删除             | 低     | L2         |
 | D14 | [x] 已完成（`ac8c285`）             | 登录安全回跳、状态文案、密码策略、modified click          | 邮箱与 OAuth 保留站内 `next`，只统计普通左键点击                          | 低到中 | M11 / L11  |
 | D15 | [D]                                 | 会话 cookie HttpOnly 加固评估                             | 仍需确认 `@supabase/ssr` tokens-only 模式与客户端认证架构                 | 中     | V5         |
 | D16 | [!] 部分完成（`512047f`）           | motion 15 已升级；TypeScript 7 暂缓                       | typescript-eslint 尚未支持 TS 7                                           | 中高   | 3.4        |
@@ -67,13 +67,13 @@
 - D4：正文改系统字体，Maple Mono 仅用于标题；提交 `d55fd6f`。
 - D5：新增公开 `/api/visit`，卡片用 `sendBeacon`，Supabase 客户端动态加载，Header 常量移出 `package.json`；提交 `81033e6`。
 - D6：单删与批删先删库，再按行内 `logo` 路径尽力清理存储；提交 `f8c4ef2`。
-- D7：分类列表改读 `ds_categorys_with_counts` 视图；提交 `3d92208`，迁移待执行。
+- D7：分类列表改读 `ds_categorys_with_counts` 视图；提交 `3d92208`，生产迁移已执行并自检通过。
 - D8：分类与网站列表接入白名单服务端排序；提交 `8ee8b2d`。
-- D9：网站名称唯一约束改为 `(name, category_id)`；提交 `f2d1a51`，迁移待执行。
+- D9：网站名称唯一约束改为 `(name, category_id)`；提交 `f2d1a51`，生产迁移已执行并自检通过。
 - D10：API 统一 400/401/409/500，内部错误泛化，请求层 401 回登录；提交 `feafa16`。
 - D11：CSP 脚本策略改 nonce + `strict-dynamic`；提交 `9564e43`。
 - D12：删除 proxy 的 `?code=` 遗留 rewrite；提交 `7dc2d62`。
-- D13：删除未使用 `email` 列并同步类型与文档；提交 `e35a096`，迁移待执行。
+- D13：删除未使用 `email` 列并同步类型与文档；提交 `e35a096`，生产迁移已执行并自检通过。
 - D14：邮箱与 OAuth 安全回跳、移除虚假状态、放宽密码策略、只统计普通左键点击；提交 `ac8c285`。
 - D15：保留评估，需确认 `@supabase/ssr` tokens-only 与客户端认证架构。
 - D16：motion 升级 15.0.1；提交 `512047f`。TypeScript 7 暂缓。
@@ -84,20 +84,22 @@
 
 ## 整体验证
 
-| 检查               | 结果                                                                           |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `pnpm lint`        | 通过：ESLint 0 告警，TypeScript 通过，单测 46/46                               |
-| `pnpm audit`       | `No known vulnerabilities found`                                               |
-| `pnpm build`       | 通过：Next.js 16.5.0，28/28 静态页面生成成功                                   |
-| `git diff --check` | 通过                                                                           |
-| 提交 trailer       | `check --require-assisted-by --range origin/main..HEAD` 扫描 38 个提交，0 失败 |
-| 提交 / 推送        | 代码修复 38 个独立提交；审计清单单独提交；全程未推送                           |
+| 检查               | 结果                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm lint`        | 通过：ESLint 0 告警，TypeScript 通过，单测 46/46                                                                                                                   |
+| `pnpm audit`       | `No known vulnerabilities found`                                                                                                                                   |
+| `pnpm build`       | 通过：Next.js 16.5.0，28/28 静态页面生成成功                                                                                                                       |
+| 数据库迁移         | 三个生产迁移均执行成功；视图、复合唯一约束、email 删除自检通过                                                                                                     |
+| 本地 HTTP 验证     | `/`、`/login`、分类页、`/sitemap.xml`、`/llms.txt`、`/opengraph-image` 均 200；`/admin` 307 到登录；分类 API 200，非法排序 400，计数 API 合法/非法参数分别 200/400 |
+| `git diff --check` | 通过                                                                                                                                                               |
+| 提交 trailer       | `check --require-assisted-by --range origin/main..HEAD` 扫描 38 个提交，0 失败                                                                                     |
+| 提交 / 推送        | 代码修复 38 个独立提交；审计清单单独提交；全程未推送                                                                                                               |
 
 本地 `.env` 已修正为完整的 Supabase URL、Publishable key 与 Storage bucket，旧 `ANON_KEY` / `ADMIN_EMAILS` 已清理；之前的构建环境阻塞已解除。
 
 ## 需要人工做的事
 
-1. 部署前按顺序执行数据库迁移：先 [`20261206_category_counts.sql`](../supabase/migrations/20261206_category_counts.sql)（D7 代码依赖该视图），再 [`20261206_website_name_per_category.sql`](../supabase/migrations/20261206_website_name_per_category.sql) 与 [`20261206_drop_unused_email.sql`](../supabase/migrations/20261206_drop_unused_email.sql)。
+1. 三个数据库迁移已在生产执行并通过自检，无需再次手动执行。
 2. 在 `/admin` 回归 R6：末页仅一条时单删；末页全选批删。两种情况都应自动回到上一页，而不是停在空页。
 3. 用中文输入法在新增站点的标签框里实测 R5；并在生产模式回归 D11 的 GA / Clarity / Vercel Analytics 脚本。
 4. 完成 D15 / D17 的剩余评估：cookie HttpOnly、输入法浏览器差异、pnpm 行为；TypeScript 7 继续暂缓。
