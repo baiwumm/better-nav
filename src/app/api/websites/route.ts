@@ -3,6 +3,12 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { PUBLIC_WEBSITE_SELECT } from "@/lib/server/columns";
+import {
+  badRequest,
+  conflict,
+  internalError,
+  unauthorized,
+} from "@/lib/server/api-response";
 import { buildLogoPath, validateLogoFile } from "@/lib/server/logo";
 import {
   isValidSiteUrl,
@@ -16,7 +22,7 @@ import {
   parseListSort,
   parsePagination,
 } from "@/lib/list-query";
-import { RESPONSE, responseMessage } from "@/lib/utils";
+import { responseMessage } from "@/lib/utils";
 
 const ALLOWED_SORT_FIELDS = [
   "name",
@@ -49,9 +55,7 @@ export async function GET(request: NextRequest) {
 
     // 判断参数
     if (!pagination || sort === null) {
-      return NextResponse.json(
-        responseMessage(null, "参数错误", RESPONSE.ERROR),
-      );
+      return badRequest();
     }
 
     const { pageIndex, pageSize } = pagination;
@@ -91,9 +95,7 @@ export async function GET(request: NextRequest) {
 
     // 执行失败
     if (error) {
-      return NextResponse.json(
-        responseMessage(null, error.message, RESPONSE.ERROR),
-      );
+      return internalError("查询网站失败，请稍后重试");
     }
 
     return NextResponse.json(
@@ -104,8 +106,8 @@ export async function GET(request: NextRequest) {
         pageSize,
       }),
     );
-  } catch (err) {
-    return NextResponse.json(responseMessage(null, (err as Error).message, -1));
+  } catch {
+    return internalError();
   }
 }
 
@@ -122,10 +124,7 @@ export async function POST(request: NextRequest) {
     const user = await requireUser();
 
     if (!user) {
-      return NextResponse.json(
-        responseMessage(null, "未登录或无权限", RESPONSE.ERROR),
-        { status: 401 },
-      );
+      return unauthorized();
     }
 
     // 解析请求体：data 为 JSON 字符串，file 为 Logo 文件
@@ -137,7 +136,7 @@ export async function POST(request: NextRequest) {
     try {
       data = JSON.parse(String(formData.get("data") ?? "null"));
     } catch {
-      return NextResponse.json(responseMessage(null, "参数错误", -1));
+      return badRequest();
     }
 
     // 仅保留可写字段白名单，防止篡改 id / user_id / email / visitCount / 时间戳
@@ -150,7 +149,7 @@ export async function POST(request: NextRequest) {
       !isValidSiteUrl(fields.url) ||
       validateWebsiteFieldTypes(fields)
     ) {
-      return NextResponse.json(responseMessage(null, "参数错误", -1));
+      return badRequest();
     }
 
     // 服务端生成站点 id，Logo 路径依赖它，避免落库后还要回写
@@ -162,7 +161,7 @@ export async function POST(request: NextRequest) {
       const invalidReason = validateLogoFile(file);
 
       if (invalidReason) {
-        return NextResponse.json(responseMessage(null, invalidReason, -1));
+        return badRequest(invalidReason);
       }
 
       logoPath = buildLogoPath(user.id, siteId, file);
@@ -172,9 +171,7 @@ export async function POST(request: NextRequest) {
 
       // 上传失败直接终止，DB 零影响，表单未关闭可原地重试
       if (uploadError) {
-        return NextResponse.json(
-          responseMessage(null, `Logo 上传失败: ${uploadError.message}`, -1),
-        );
+        return internalError("Logo 上传失败，请稍后重试");
       }
     }
 
@@ -195,18 +192,16 @@ export async function POST(request: NextRequest) {
 
       // 判断是否违反唯一性约束（PostgreSQL 错误代码 23505）
       if (error.code === "23505") {
-        return NextResponse.json(responseMessage(null, "网站名称已存在！", -1));
+        return conflict("网站名称已存在！");
       }
 
-      return NextResponse.json(
-        responseMessage(null, error.message, RESPONSE.ERROR),
-      );
+      return internalError("新增网站失败，请稍后重试");
     }
 
     revalidatePublicPages();
 
     return NextResponse.json(responseMessage(website));
-  } catch (err) {
-    return NextResponse.json(responseMessage(null, (err as Error).message, -1));
+  } catch {
+    return internalError();
   }
 }

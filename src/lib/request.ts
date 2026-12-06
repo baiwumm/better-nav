@@ -64,9 +64,30 @@ export async function request<T = unknown>(
   }
 
   if (!response.ok) {
-    const msg = `请求失败 ${response.status}`;
+    let result: IResponse<T> | null = null;
+
+    try {
+      result = (await response.json()) as IResponse<T>;
+    } catch {
+      // 非 JSON 错误响应使用 HTTP 状态兜底
+    }
+
+    if (response.status === 401 && typeof window !== "undefined") {
+      const next = encodeURIComponent(
+        `${window.location.pathname}${window.location.search}`,
+      );
+
+      window.location.assign(`/login?next=${next}`);
+      throw new Error("登录已过期，请重新登录");
+    }
+
+    const msg = result?.msg || `请求失败 ${response.status}`;
 
     toast.danger(msg);
+
+    // 业务错误继续交给 SWR 的 onSuccess / onError 按响应体 code 处理
+    if (result) return result;
+
     throw new Error(msg);
   }
 

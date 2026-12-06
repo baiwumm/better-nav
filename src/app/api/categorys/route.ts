@@ -4,6 +4,12 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { PUBLIC_CATEGORY_SELECT } from "@/lib/server/columns";
+import {
+  badRequest,
+  conflict,
+  internalError,
+  unauthorized,
+} from "@/lib/server/api-response";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { sortWebsites } from "@/lib/server/sort";
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
@@ -12,7 +18,7 @@ import {
   parseListSort,
   parsePagination,
 } from "@/lib/list-query";
-import { RESPONSE, responseMessage } from "@/lib/utils";
+import { responseMessage } from "@/lib/utils";
 
 // 可写入字段白名单：id / user_id / email / created_at / updated_at 由数据库生成，不接受客户端传入
 const ALLOWED_INSERT_FIELDS = ["name", "desc", "sort"] as const;
@@ -38,9 +44,7 @@ export async function GET(request: NextRequest) {
 
     // 判断参数
     if (!pagination || sort === null) {
-      return NextResponse.json(
-        responseMessage(null, "参数错误", RESPONSE.ERROR),
-      );
+      return badRequest();
     }
 
     const { pageIndex, pageSize } = pagination;
@@ -75,9 +79,7 @@ export async function GET(request: NextRequest) {
 
     // 执行失败
     if (error) {
-      return NextResponse.json(
-        responseMessage(null, error.message, RESPONSE.ERROR),
-      );
+      return internalError("查询分类失败，请稍后重试");
     }
 
     if (data) {
@@ -96,8 +98,8 @@ export async function GET(request: NextRequest) {
         pageSize,
       }),
     );
-  } catch (err) {
-    return NextResponse.json(responseMessage(null, (err as Error).message, -1));
+  } catch {
+    return internalError();
   }
 }
 
@@ -112,14 +114,18 @@ export async function POST(request: NextRequest) {
     const user = await requireUser();
 
     if (!user) {
-      return NextResponse.json(
-        responseMessage(null, "未登录或无权限", RESPONSE.ERROR),
-        { status: 401 },
-      );
+      return unauthorized();
     }
 
     // 解析请求体（仅保留可写入字段白名单，防止篡改 id / user_id / email 等受保护字段）
-    const body = (await request.json()) as Record<string, unknown>;
+    let body: Record<string, unknown>;
+
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return badRequest("请求体不是合法 JSON");
+    }
+
     const insertBody = Object.fromEntries(
       ALLOWED_INSERT_FIELDS.filter((key) => key in body).map((key) => [
         key,
@@ -138,19 +144,16 @@ export async function POST(request: NextRequest) {
     if (error) {
       // 判断是否违反唯一性约束（PostgreSQL 错误代码 23505）
       if (error.code === "23505") {
-        return NextResponse.json(responseMessage(null, "分类名称已存在！", -1));
+        return conflict("分类名称已存在！");
       }
 
-      // 其他错误
-      return NextResponse.json(
-        responseMessage(null, error.message, RESPONSE.ERROR),
-      );
+      return internalError("新增分类失败，请稍后重试");
     }
 
     revalidatePublicPages();
 
     return NextResponse.json(responseMessage(data));
-  } catch (err) {
-    return NextResponse.json(responseMessage(null, (err as Error).message, -1));
+  } catch {
+    return internalError();
   }
 }

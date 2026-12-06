@@ -4,8 +4,13 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { revalidatePublicPages } from "@/lib/server/revalidate";
+import {
+  badRequest,
+  internalError,
+  unauthorized,
+} from "@/lib/server/api-response";
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
-import { RESPONSE, responseMessage } from "@/lib/utils";
+import { responseMessage } from "@/lib/utils";
 
 /** 单次批量操作的 id 数量上限，防止超大请求拖垮 Logo 清理 */
 const MAX_BATCH_SIZE = 1000;
@@ -47,10 +52,7 @@ export async function POST(request: NextRequest) {
     const user = await requireUser();
 
     if (!user) {
-      return NextResponse.json(
-        responseMessage(null, "未登录或无权限", RESPONSE.ERROR),
-        { status: 401 },
-      );
+      return unauthorized();
     }
 
     let body: RawBatchBody | null = null;
@@ -58,20 +60,20 @@ export async function POST(request: NextRequest) {
     try {
       body = (await request.json()) as RawBatchBody;
     } catch {
-      return NextResponse.json(responseMessage(null, "参数错误", -1));
+      return badRequest();
     }
 
     const ids = normalizeIds(body?.ids);
 
     if (!body || !ids) {
-      return NextResponse.json(responseMessage(null, "参数错误", -1));
+      return badRequest();
     }
 
     if (body.action === "moveCategory") {
       const categoryId = body.category_id;
 
       if (typeof categoryId !== "string" || !categoryId.trim()) {
-        return NextResponse.json(responseMessage(null, "参数错误", -1));
+        return badRequest();
       }
 
       const { data, error } = await supabase
@@ -81,9 +83,7 @@ export async function POST(request: NextRequest) {
         .select("id");
 
       if (error) {
-        return NextResponse.json(
-          responseMessage(null, error.message, RESPONSE.ERROR),
-        );
+        return internalError("批量移动分类失败，请稍后重试");
       }
 
       const result: WebsiteBatchResult = { count: data?.length ?? 0 };
@@ -115,9 +115,7 @@ export async function POST(request: NextRequest) {
 
       for (const { folderPath, files, listError } of listResults) {
         if (listError) {
-          return NextResponse.json(
-            responseMessage(null, listError.message, RESPONSE.ERROR),
-          );
+          return internalError("读取 Logo 失败，请稍后重试");
         }
 
         for (const file of files ?? []) {
@@ -134,13 +132,7 @@ export async function POST(request: NextRequest) {
           .remove(paths);
 
         if (removeError) {
-          return NextResponse.json(
-            responseMessage(
-              null,
-              `删除 Logo 失败：${removeError.message}`,
-              RESPONSE.ERROR,
-            ),
-          );
+          return internalError("删除 Logo 失败，请稍后重试");
         }
       }
 
@@ -154,9 +146,7 @@ export async function POST(request: NextRequest) {
         .select("id");
 
       if (error) {
-        return NextResponse.json(
-          responseMessage(null, error.message, RESPONSE.ERROR),
-        );
+        return internalError("批量删除网站失败，请稍后重试");
       }
 
       const result: WebsiteBatchResult = { count: data?.length ?? 0 };
@@ -166,10 +156,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(responseMessage(result));
     }
 
-    return NextResponse.json(responseMessage(null, "参数错误", -1));
-  } catch (err) {
-    return NextResponse.json(
-      responseMessage(null, (err as Error).message, RESPONSE.ERROR),
-    );
+    return badRequest();
+  } catch {
+    return internalError();
   }
 }

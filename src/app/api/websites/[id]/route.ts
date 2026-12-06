@@ -3,13 +3,19 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
+import {
+  badRequest,
+  conflict,
+  internalError,
+  unauthorized,
+} from "@/lib/server/api-response";
 import { buildLogoPath, validateLogoFile } from "@/lib/server/logo";
 import {
   pickWebsiteFields,
   validateWebsiteFieldTypes,
 } from "@/lib/server/website-fields";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
-import { RESPONSE, responseMessage } from "@/lib/utils";
+import { responseMessage } from "@/lib/utils";
 
 /**
  * @description: 删除网站
@@ -27,10 +33,7 @@ export async function DELETE(
     const user = await requireUser();
 
     if (!user) {
-      return NextResponse.json(
-        responseMessage(null, "未登录或无权限", RESPONSE.ERROR),
-        { status: 401 },
-      );
+      return unauthorized();
     }
 
     const uid = user.id;
@@ -47,9 +50,7 @@ export async function DELETE(
       });
 
     if (listError) {
-      return NextResponse.json(
-        responseMessage(null, listError.message, RESPONSE.ERROR),
-      );
+      return internalError("读取 Logo 失败，请稍后重试");
     }
 
     /* --------------------------------------------------
@@ -63,13 +64,7 @@ export async function DELETE(
         .remove(paths);
 
       if (removeError) {
-        return NextResponse.json(
-          responseMessage(
-            null,
-            `删除 Logo 失败：${removeError.message}`,
-            RESPONSE.ERROR,
-          ),
-        );
+        return internalError("删除 Logo 失败，请稍后重试");
       }
     }
 
@@ -84,18 +79,14 @@ export async function DELETE(
       .single();
 
     if (error) {
-      return NextResponse.json(
-        responseMessage(null, error.message, RESPONSE.ERROR),
-      );
+      return internalError("删除网站失败，请稍后重试");
     }
 
     revalidatePublicPages();
 
     return NextResponse.json(responseMessage(data));
-  } catch (err) {
-    return NextResponse.json(
-      responseMessage(null, (err as Error).message, RESPONSE.ERROR),
-    );
+  } catch {
+    return internalError();
   }
 }
 
@@ -115,10 +106,7 @@ export async function PUT(
     const user = await requireUser();
 
     if (!user) {
-      return NextResponse.json(
-        responseMessage(null, "未登录或无权限", RESPONSE.ERROR),
-        { status: 401 },
-      );
+      return unauthorized();
     }
 
     // 获取动态参数
@@ -132,7 +120,7 @@ export async function PUT(
     try {
       body = JSON.parse(String(formData.get("data") ?? "null"));
     } catch {
-      return NextResponse.json(responseMessage(null, "参数错误", -1));
+      return badRequest();
     }
 
     // 仅保留白名单字段（logo 由下方上传流程写入，不接受客户端传值）
@@ -140,7 +128,7 @@ export async function PUT(
     const invalidReason = validateWebsiteFieldTypes(data);
 
     if (invalidReason) {
-      return NextResponse.json(responseMessage(null, invalidReason, -1));
+      return badRequest(invalidReason);
     }
 
     let logoPath: string | null = null;
@@ -151,7 +139,7 @@ export async function PUT(
       const invalidReason = validateLogoFile(file);
 
       if (invalidReason) {
-        return NextResponse.json(responseMessage(null, invalidReason, -1));
+        return badRequest(invalidReason);
       }
 
       // 先查出旧 Logo 路径，更新成功后用于清理
@@ -170,9 +158,7 @@ export async function PUT(
 
       // 上传失败直接终止，DB 现有数据（含旧 Logo）零影响，表单未关闭可原地重试
       if (uploadError) {
-        return NextResponse.json(
-          responseMessage(null, `Logo 上传失败: ${uploadError.message}`, -1),
-        );
+        return internalError("Logo 上传失败，请稍后重试");
       }
 
       data.logo = logoPath;
@@ -196,12 +182,10 @@ export async function PUT(
 
       // 判断是否违反唯一性约束（PostgreSQL 错误代码 23505）
       if (error.code === "23505") {
-        return NextResponse.json(responseMessage(null, "网站名称已存在！", -1));
+        return conflict("网站名称已存在！");
       }
 
-      return NextResponse.json(
-        responseMessage(null, error.message, RESPONSE.ERROR),
-      );
+      return internalError("修改网站失败，请稍后重试");
     }
 
     // 3. 更新成功后清理被替换的旧 Logo 文件（清理失败不影响主流程，删站时会兜底清理）
@@ -215,7 +199,7 @@ export async function PUT(
 
     // 返回更新后的网站数据
     return NextResponse.json(responseMessage(website));
-  } catch (err) {
-    return NextResponse.json(responseMessage(null, (err as Error).message, -1));
+  } catch {
+    return internalError();
   }
 }

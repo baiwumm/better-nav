@@ -3,8 +3,14 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { revalidatePublicPages } from "@/lib/server/revalidate";
+import {
+  badRequest,
+  conflict,
+  internalError,
+  unauthorized,
+} from "@/lib/server/api-response";
 import { getSupabaseServerClient, requireUser } from "@/lib/supabase/server";
-import { RESPONSE, responseMessage } from "@/lib/utils";
+import { responseMessage } from "@/lib/utils";
 
 /**
  * @description: 删除分类
@@ -20,10 +26,7 @@ export async function DELETE(
     const user = await requireUser();
 
     if (!user) {
-      return NextResponse.json(
-        responseMessage(null, "未登录或无权限", RESPONSE.ERROR),
-        { status: 401 },
-      );
+      return unauthorized();
     }
 
     const { id } = await params;
@@ -37,17 +40,15 @@ export async function DELETE(
       .single();
 
     if (error) {
-      return NextResponse.json(
-        responseMessage(null, error.message, RESPONSE.ERROR),
-      );
+      return internalError("删除分类失败，请稍后重试");
     }
 
     // 返回成功响应
     revalidatePublicPages();
 
     return NextResponse.json(responseMessage(data));
-  } catch (err) {
-    return NextResponse.json(responseMessage(null, (err as Error).message, -1));
+  } catch {
+    return internalError();
   }
 }
 
@@ -65,16 +66,20 @@ export async function PUT(
     const user = await requireUser();
 
     if (!user) {
-      return NextResponse.json(
-        responseMessage(null, "未登录或无权限", RESPONSE.ERROR),
-        { status: 401 },
-      );
+      return unauthorized();
     }
 
     // 获取动态参数
     const { id } = await params;
     // 解析请求体（仅保留可更新字段白名单，防止篡改 id 等受保护字段）
-    const body = (await request.json()) as Record<string, unknown>;
+    let body: Record<string, unknown>;
+
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return badRequest("请求体不是合法 JSON");
+    }
+
     const allowedBody = Object.fromEntries(
       ["name", "sort"]
         .filter((key) => key in body)
@@ -93,20 +98,17 @@ export async function PUT(
     if (error) {
       // 判断是否违反唯一性约束（PostgreSQL 错误代码 23505）
       if (error.code === "23505") {
-        return NextResponse.json(responseMessage(null, "分类名称已存在！", -1));
+        return conflict("分类名称已存在！");
       }
 
-      // 其他错误
-      return NextResponse.json(
-        responseMessage(null, error.message, RESPONSE.ERROR),
-      );
+      return internalError("修改分类失败，请稍后重试");
     }
 
     // 返回更新后的菜单数据
     revalidatePublicPages();
 
     return NextResponse.json(responseMessage(data));
-  } catch (err) {
-    return NextResponse.json(responseMessage(null, (err as Error).message, -1));
+  } catch {
+    return internalError();
   }
 }
