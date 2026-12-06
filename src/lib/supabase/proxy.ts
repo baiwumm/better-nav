@@ -32,16 +32,6 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
-  const url = request.nextUrl.clone();
-  const code = url.searchParams.get("code");
-
-  // ✅ 只要有 code，立刻清理并跳首页
-  if (code) {
-    url.searchParams.delete("code");
-
-    return NextResponse.rewrite(url);
-  }
-
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
