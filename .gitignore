@@ -28,6 +28,10 @@ yarn-error.log*
 .env.*
 !.env.example
 
+# Infisical CLI link (holds this machine's project-id; public repo must not ship it)
+.infisical.yaml
+.infisical.json
+
 # 本地运行时文件
 dev-server.log
 dev-server.err.log

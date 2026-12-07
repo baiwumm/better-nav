@@ -26,6 +26,7 @@ Better Nav：基于 Next.js 16 + React 19 + HeroUI v3 + Tailwind CSS v4 + Supaba
 | 提交前检查 | `pnpm lint`（= `eslint --max-warnings 0 && tsc --noEmit && pnpm test`，跑这一个即可） |
 | 仅单元测试 | `pnpm test` |
 | 生产构建 | `pnpm build` |
+| 带密钥的开发 / 构建 / 检查 | `pnpm dev:secrets` / `build:secrets` / `lint:secrets`（自检 `pnpm secrets:check`） |
 
 提交信息用 Conventional Commits（类型清单见 docs/code-standards.md）。
 
@@ -49,6 +50,22 @@ Assisted-by: Codebuff:DeepSeek V4.1 Flash Fast
 node "<ai-commit-trailer skill 目录>/scripts/normalize.mjs" check --message .git/COMMIT_TRAILER_MSG
 ```
 
+## 密钥
+
+环境变量真源是 Infisical 项目 `better-nav`（环境 `prod`），本机不保留 `.env`。
+
+每台新机器（`.infisical.yaml` 已 gitignore，绑定不随仓库同步）：
+
+```bash
+npm i -g @infisical/cli
+infisical login                                        # 交互式，必须本人执行
+infisical init --project-id cc2d19bb-7a61-454b-9730-6c0b79c432dd
+pnpm secrets:check                                     # 自检：必需键全部 set
+```
+
+需要环境变量的命令用上面的固化脚本，其余命令前置 `infisical run --env prod --`；`--env` 默认是
+`dev`，漏写会静默取错环境。密钥不得进仓库、聊天、日志。
+
 ## 禁改文件（破例必须先征得人工同意）
 
 - `src/types/table-types.ts` — TanStack Table v9 统一类型定义，无例外
@@ -66,3 +83,21 @@ node "<ai-commit-trailer skill 目录>/scripts/normalize.mjs" check --message .g
 - 公开页（首页、`/c/[id]`、登录页）按请求动态渲染，保证 CSP nonce 逐请求一致；内容写操作必须走 `/api`，并在写库成功后调用 `revalidatePublicPages()` 刷新 sitemap 与 llms
 - 组件目录入口统一命名 `index.tsx`
 - 项目规范之间冲突时（如 HeroUI 用法与 Vercel 建议相悖），停下询问人工，不自行取舍
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
